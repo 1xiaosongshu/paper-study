@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>人工智能顶会低算力高品味精选论文全景库 (50篇中文精读版)</title>
+    <title>人工智能顶会低算力高品味精选论文全景库 (62篇精读版)</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -184,11 +184,11 @@
 <body>
     <div class="container">
         <div class="header-hero">
-            <h1>🎓 人工智能顶会低算力高质量精选论文库 (50篇中文精读版)</h1>
+            <h1>🎓 人工智能顶会低算力高质量精选论文库 (62篇中文精读版)</h1>
             <p class="subtitle">严格面向单张消费级显卡（RTX 4090 24GB）深度定制 · 覆盖 ICLR, ICML, NeurIPS, ACL, RecSys, KDD 最佳论文与顶级 Oral 报告</p>
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-val">50 篇</div>
+                    <div class="stat-val">62 篇</div>
                     <div class="stat-lbl">全部中英双语详解 + PDF 原文</div>
                 </div>
                 <div class="stat-card">
@@ -196,8 +196,8 @@
                     <div class="stat-lbl">全可在单张消费级显卡或 CPU 复现</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-val">6 大赛道</div>
-                    <div class="stat-lbl">加速 / 机制 / 对齐 / 诊断 / 搜广推 / 小模型</div>
+                    <div class="stat-val">7 大赛道</div>
+                    <div class="stat-lbl">新增【智能体与自主决策】前沿赛道</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-val">7 维解析</div>
@@ -208,7 +208,8 @@
 
         <div class="controls">
             <div class="filter-buttons">
-                <button class="filter-btn active" onclick="filterTrack('all')">全部 (50)</button>
+                <button class="filter-btn active" onclick="filterTrack('all')">全部 (62)</button>
+                <button class="filter-btn" onclick="filterTrack('智能体与自主决策')">🤖 智能体与决策 (12)</button>
                 <button class="filter-btn" onclick="filterTrack('推理加速与显存优化')">推理加速 (8)</button>
                 <button class="filter-btn" onclick="filterTrack('机制可解释性与表示工程')">机制解释 (9)</button>
                 <button class="filter-btn" onclick="filterTrack('轻量微调、对齐与损失函数')">轻量对齐 (9)</button>
@@ -217,7 +218,7 @@
                 <button class="filter-btn" onclick="filterTrack('数据质量、小模型极限与架构巧思')">小模型与架构 (8)</button>
             </div>
             <div class="search-box">
-                <input type="text" id="searchInput" placeholder="🔍 搜索中文标题、英文、会议、赛道、核心考点..." onkeyup="filterSearch()">
+                <input type="text" id="searchInput" placeholder="🔍 搜索 Agent、标题、会议、赛道、核心考点..." onkeyup="filterSearch()">
             </div>
         </div>
 
@@ -1281,6 +1282,258 @@
                 <div style="display:flex; flex-direction:column; gap:6px;">
                     <a class="btn-action btn-report" href="reports/50_BitNet__Scaling_1-bit_Transformers_for_Large_Language_Models.html">精读详解</a>
                     <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.11453.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="toolformer：语言模型能够自学使用外部工具的奠基神作 toolformer: language models can teach themselves to use tools neurips 2023 智能体与自主决策 奥卡姆剃刀法 all-time agent classic">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#51</td>
+            <td>
+                <a class="paper-title-zh" href="reports/51_Toolformer__Language_Models_Can_Teach_Themselves_to_Use_Tool.html">Toolformer：语言模型能够自学使用外部工具的奠基神作</a>
+                <div class="paper-title-en">Toolformer: Language Models Can Teach Themselves to Use Tools</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">All-time Agent Classic</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (LoRA 微调 7B 模型生成工具调用标签约 2 小时)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/51_Toolformer__Language_Models_Can_Teach_Themselves_to_Use_Tool.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2302.04761.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="reflexion：基于语言文字反馈强化学习的自主反思智能体 reflexion: language agents with verbal reinforcement learning neurips 2023 智能体与自主决策 跨界移植法 notable paper / high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#52</td>
+            <td>
+                <a class="paper-title-zh" href="reports/52_Reflexion__Language_Agents_with_Verbal_Reinforcement_Learnin.html">Reflexion：基于语言文字反馈强化学习的自主反思智能体</a>
+                <div class="paper-title-en">Reflexion: Language Agents with Verbal Reinforcement Learning</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Notable Paper / High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 显卡训练算力 (纯推理执行与文本记忆缓冲，单卡立即可跑)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/52_Reflexion__Language_Agents_with_Verbal_Reinforcement_Learnin.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2303.11366.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="swe-bench：语言模型能解决真实世界 github 软件工程问题吗？ swe-bench: can language models resolve real-world github issues? iclr 2024 智能体与自主决策 拆台法 oral / high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#53</td>
+            <td>
+                <a class="paper-title-zh" href="reports/53_SWE-bench__Can_Language_Models_Resolve_Real-World_GitHub_Iss.html">SWE-bench：语言模型能解决真实世界 GitHub 软件工程问题吗？</a>
+                <div class="paper-title-en">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Oral / High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 模型训练算力 (在 Docker 容器沙箱中进行真实代码评测)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/53_SWE-bench__Can_Language_Models_Resolve_Real-World_GitHub_Iss.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.06770.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="生成式智能体：人机互动的虚拟小镇与人类行为模拟的开山之作 generative agents: interactive simulacra of human behavior acm uist 2023 智能体与自主决策 跨界移植法 best paper / landmark simulation">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#54</td>
+            <td>
+                <a class="paper-title-zh" href="reports/54_Generative_Agents__Interactive_Simulacra_of_Human_Behavior.html">生成式智能体：人机互动的虚拟小镇与人类行为模拟的开山之作</a>
+                <div class="paper-title-en">Generative Agents: Interactive Simulacra of Human Behavior</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM UIST 2023</span></td>
+            <td><span class="badge badge-honor">Best Paper / Landmark Simulation</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">轻量 API 或 1x 4090 (纯推理与记忆图谱维护，无反向训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/54_Generative_Agents__Interactive_Simulacra_of_Human_Behavior.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2304.03442.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="react：大语言模型推理与动作协同的永恒范式基石 react: synergizing reasoning and acting in language models iclr 2023 智能体与自主决策 跨界移植法 all-time classic foundation">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#55</td>
+            <td>
+                <a class="paper-title-zh" href="reports/55_ReAct__Synergizing_Reasoning_and_Acting_in_Language_Models.html">ReAct：大语言模型推理与动作协同的永恒范式基石</a>
+                <div class="paper-title-en">ReAct: Synergizing Reasoning and Acting in Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2023</span></td>
+            <td><span class="badge badge-honor">All-time Classic Foundation</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (纯提示或轻量微调，单卡几十分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/55_ReAct__Synergizing_Reasoning_and_Acting_in_Language_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2210.03629.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="appworld：面向交互式代码智能体的高保真模拟数字世界基准 appworld: a controllable world of apps and people for benchmarking interactive coding agents acl 2024 智能体与自主决策 跨界移植法 best resource paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#56</td>
+            <td>
+                <a class="paper-title-zh" href="reports/56_AppWorld__A_Controllable_World_of_Apps_and_People_for_Benchm.html">AppWorld：面向交互式代码智能体的高保真模拟数字世界基准</a>
+                <div class="paper-title-en">AppWorld: A Controllable World of Apps and People for Benchmarking Interactive Coding Agents</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACL 2024</span></td>
+            <td><span class="badge badge-honor">Best Resource Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 模型训练算力 (在本地轻量 API 沙箱环境中评测)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/56_AppWorld__A_Controllable_World_of_Apps_and_People_for_Benchm.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2407.18901.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="osworld：真实计算机操作系统开放式多模态智能体基准 osworld: benchmarking multimodal agents for open-ended tasks in real computer environments neurips 2024 智能体与自主决策 跨界移植法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#57</td>
+            <td>
+                <a class="paper-title-zh" href="reports/57_OSWorld__Benchmarking_Multimodal_Agents_for_Open-Ended_Tasks.html">OSWorld：真实计算机操作系统开放式多模态智能体基准</a>
+                <div class="paper-title-en">OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 模型训练算力 (在 Ubuntu 虚拟机中进行真实鼠标键盘评测)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/57_OSWorld__Benchmarking_Multimodal_Agents_for_Open-Ended_Tasks.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2404.07972.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="toolkenizer：将外部工具视为特殊 token，免重训实现任意工具调用 toolkenizer: arbitrary tool calling for large language models without retraining icml 2024 智能体与自主决策 奥卡姆剃刀法 notable paper (stanford)">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#58</td>
+            <td>
+                <a class="paper-title-zh" href="reports/58_Toolkenizer__Arbitrary_Tool_Calling_for_Large_Language_Model.html">Toolkenizer：将外部工具视为特殊 Token，免重训实现任意工具调用</a>
+                <div class="paper-title-en">Toolkenizer: Arbitrary Tool Calling for Large Language Models without Retraining</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICML 2024</span></td>
+            <td><span class="badge badge-honor">Notable Paper (Stanford)</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (只需训练极少量的轻量工具嵌入向量，几分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/58_Toolkenizer__Arbitrary_Tool_Calling_for_Large_Language_Model.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2405.08800.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="agentverse：多智能体自主协同框架与涌现行为探索 agentverse: facilitating multi-agent collaboration and exploring emergent behaviors iclr 2024 智能体与自主决策 跨界移植法 notable multi-agent framework">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#59</td>
+            <td>
+                <a class="paper-title-zh" href="reports/59_AgentVerse__Facilitating_Multi-Agent_Collaboration_and_Explo.html">AgentVerse：多智能体自主协同框架与涌现行为探索</a>
+                <div class="paper-title-en">AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Notable Multi-Agent Framework</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (调度小规模多智能体团队协同，单卡流畅运行)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/59_AgentVerse__Facilitating_Multi-Agent_Collaboration_and_Explo.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2308.10848.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="autoact：基于自我规划从零自发学习全自主智能体 autoact: automatic agent learning from scratch via self-planning acl 2024 智能体与自主决策 奥卡姆剃刀法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#60</td>
+            <td>
+                <a class="paper-title-zh" href="reports/60_AutoAct__Automatic_Agent_Learning_from_Scratch_via_Self-Plan.html">AutoAct：基于自我规划从零自发学习全自主智能体</a>
+                <div class="paper-title-en">AutoAct: Automatic Agent Learning from Scratch via Self-Planning</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACL 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (可以在单卡上微调一个 7B 学生智能体模型)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/60_AutoAct__Automatic_Agent_Learning_from_Scratch_via_Self-Plan.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2401.05268.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="agent-flan：有效智能体微调的数据构建与抗负迁移方法 agent-flan: designing data and methods for effective agent tuning acl 2024 智能体与自主决策 拆台法 oral / high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#61</td>
+            <td>
+                <a class="paper-title-zh" href="reports/61_Agent-FLAN__Designing_Data_and_Methods_for_Effective_Agent_T.html">Agent-FLAN：有效智能体微调的数据构建与抗负迁移方法</a>
+                <div class="paper-title-en">Agent-FLAN: Designing Data and Methods for Effective Agent Tuning</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACL 2024</span></td>
+            <td><span class="badge badge-honor">Oral / High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (高质量精简 Agent 数据集微调，单卡 2 小时搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/61_Agent-FLAN__Designing_Data_and_Methods_for_Effective_Agent_T.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2403.12881.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="智能体与自主决策" data-search="webarena：构建全自主网页浏览智能体的高保真真实网络世界基准 webarena: a realistic web environment for building autonomous agents iclr 2024 智能体与自主决策 跨界移植法 top-cited web agent benchmark">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#62</td>
+            <td>
+                <a class="paper-title-zh" href="reports/62_WebArena__A_Realistic_Web_Environment_for_Building_Autonomou.html">WebArena：构建全自主网页浏览智能体的高保真真实网络世界基准</a>
+                <div class="paper-title-en">WebArena: A Realistic Web Environment for Building Autonomous Agents</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#ea580c; margin-right:6px;"></span>
+                    <strong style="color:#334155;">智能体与自主决策</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Top-Cited Web Agent Benchmark</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 模型训练算力 (在本地 Docker 部署的真实仿生 Web 服务中评测)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/62_WebArena__A_Realistic_Web_Environment_for_Building_Autonomou.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2307.13854.pdf" target="_blank">PDF 原文</a>
                 </div>
             </td>
         </tr>
