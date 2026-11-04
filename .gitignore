@@ -1,0 +1,5 @@
+# 本地离线 PDF 文件较大（约 250MB），忽略以加快 git push 速度并避免 GitHub 限制
+# 线上部署通过 arXiv 官方直链在线阅读 PDF
+pdfs/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#49 超越 WL 测试：图神经网络表达能力的定量拓扑保持框架 - 顶会论文精读深度解析</title>
+    <style>
+        :root {
+            --primary: #0891b2;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.68;
+            margin: 0;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+            padding: 42px;
+            border: 1px solid var(--border);
+        }
+        .back-nav {
+            margin-bottom: 25px;
+        }
+        .back-nav a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+        .badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        .badge-track {
+            background: var(--primary);
+            color: white;
+        }
+        .badge-venue {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-honor {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .badge-formula {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        h1.title-zh {
+            font-size: 1.95rem;
+            margin: 0 0 10px 0;
+            line-height: 1.35;
+            color: #0f172a;
+            font-weight: 800;
+        }
+        h2.title-en {
+            font-size: 1.15rem;
+            margin: 0 0 18px 0;
+            line-height: 1.4;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .meta-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        .meta-bar a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .card-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .section-box {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 26px 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        .section-title span.icon {
+            font-size: 1.35rem;
+        }
+        .content-body {
+            font-size: 1.02rem;
+            color: #334155;
+            line-height: 1.75;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-nav">
+            <a href="../index.html">← 返回 50 篇顶会论文全景导航大盘</a>
+        </div>
+
+        <div class="header">
+            <div class="badges">
+                <span class="badge badge-track">数据质量、小模型极限与架构巧思</span>
+                <span class="badge badge-venue">ICLR 2024</span>
+                <span class="badge badge-honor">Honorable Mention</span>
+                <span class="badge badge-formula">💡 灵感范式：拆台法</span>
+            </div>
+            <h1 class="title-zh">#49 超越 WL 测试：图神经网络表达能力的定量拓扑保持框架</h1>
+            <h2 class="title-en">Beyond Weisfeiler-Lehman: A Quantitative Framework for GNN Expressiveness</h2>
+            <div class="meta-bar">
+                <span>⚡ <strong>4090 算力开销：</strong>0 算力 或 CPU (小图同构理论测试基准，秒级运行)</span>
+                <span>📄 <a href="https://arxiv.org/pdf/2401.08514.pdf" target="_blank">在线 PDF 原文</a></span>
+                <span>📁 <a href="../pdfs/49_Beyond_Weisfeiler-Lehman__A_Quantitative_Framework_for_GNN_E.pdf" target="_blank">本地离线 PDF</a></span>
+                <span>🔗 <a href="https://arxiv.org/abs/2401.08514" target="_blank">arXiv 页面</a></span>
+                <span>💻 <a href="https://github.com/rusty1s/pytorch_geometric" target="_blank">官方/推荐代码库</a></span>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <!-- 1. 核心问题与 Idea 诞生直觉 -->
+            <div class="section-box" style="border-left: 6px solid #0891b2;">
+                <div class="section-title"><span class="icon">📌</span> 一、 核心痛点与底层 Idea 诞生直觉</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【痛点与背景】</strong><br/>图神经网络的理论上限长期被 1-WL 同构测试定义。但 1-WL 只能做黑白二元的定性判定，无法回答'两个图有多么相似'以及'连续扰动对泛化界限的影响'，导致许多为了强行突破 1-WL 设计的高阶 GNN 在实际工业场景中极度脆弱。</p><p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【核心 Idea】</strong><br/>定量连续表达力拓扑框架：</p><p style='margin: 8px 0; line-height: 1.7;'>作者建立了全新的连续度量数学体系：不仅看 GNN 能否区分两张图，更测量图在经过网络映射后，特征空间中的几何距离是否能严格保持图拓扑结构本身的 Gromov-Wasserstein 等内在度量距离。用优雅的数学证明给出了连续逼近误差的上界，为下一代兼具理论完备性与工程泛化力的图模型铺平了道路。</p>
+                </div>
+            </div>
+
+            <!-- 2. 具体工作与方法论深度拆解 -->
+            <div class="section-box">
+                <div class="section-title"><span class="icon">⚙️</span> 二、 具体工作与算法/架构深度拆解</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【具体工作与方法拆解】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>拓扑图空间度量引入：利用微分几何与最优传输理论，定义图与图之间的几何形变距离。</li><li style='margin-bottom: 6px;'>定量表达力下界推导：建立利普希茨连续性（Lipschitz Continuity）约束下的函数逼近定理。</li><li style='margin-bottom: 6px;'>形式化分离度测量：证明传统的 1-WL 等价网络虽然能离散分类，但在连续扰动下会发生病态折叠；推导出了保持拓扑分离度的充分必要代数条件。</li></ul>
+                </div>
+            </div>
+
+            <!-- 3. 核心实验设计与关键结论 -->
+            <div class="section-box">
+                <div class="section-title"><span class="icon">📊</span> 三、 核心实验评测与关键结论</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【实验与关键结论】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px;'><li style='margin-bottom: 6px;'>在经典的 Circular Skip Links (CSL)、分子图同构检测及蛋白质结合基准上测试。</li><li style='margin-bottom: 6px;'>关键成果：理论定量指标与模型在真实化学分子泛化上的表现呈现完美正相关，优雅终结了多年来 GNN 理论与实际工业泛化表现相互脱节的理论僵局。</li></ul>
+                </div>
+            </div>
+
+            <!-- 4. 单张 4090 实验与复现指南 -->
+            <div class="section-box" style="background: #faf5ff; border-color: #e9d5ff;">
+                <div class="section-title" style="color: #6b21a8;"><span class="icon">🛠️</span> 四、 单张 4090 动手与玩具实验指南 (Toy Experiment)</div>
+                <div class="content-body" style="color: #581c87;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【4090 复现指引】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>依赖极轻：基于 PyG（PyTorch Geometric）或纯 NumPy。</li><li style='margin-bottom: 6px;'>实操步骤：下载作者开源的理论验证代码，运行几组代表性的拓扑微扰小图。</li><li style='margin-bottom: 6px;'>验证定理：输出不同网络在连续拓扑变形下的几何距离矩阵，验证高阶理论推导的严密性。</li></ul>
+                </div>
+            </div>
+
+            <!-- 5. 研究生课题启发与创新切入点 -->
+            <div class="section-box" style="background: #f0fdf4; border-color: #bbf7d0;">
+                <div class="section-title" style="color: #166534;"><span class="icon">🚀</span> 五、 研究生选题启发与后续创新切入点</div>
+                <div class="content-body" style="color: #14532d;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【研究生课题切入点】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>将该定量连续表达力框架推广至生物制药大分子亲和力预测（AI for Science）中。</li><li style='margin-bottom: 6px;'>探索大图 Transformer 在连续几何投影中的表达力上界。</li></ul>
+                </div>
+            </div>
+
+            <!-- 6. 工业界对口岗位与秋招高频面试真题 -->
+            <div class="section-box" style="background: #fffbeb; border-color: #fde68a;">
+                <div class="section-title" style="color: #92400e;"><span class="icon">💼</span> 六、 工业界对口岗位与秋招高频面试真题拆解</div>
+                <div class="content-body" style="color: #78350f;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【工业界面试考点】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px;'><li style='margin-bottom: 6px;'>目标岗位：图机器学习理论研究员、AI for Science 算法科学家。</li><li style='margin-bottom: 6px;'>高频真题：'为什么传统的 1-WL 测试无法完全代表 GNN 在真实生化分子预测中的实际泛化能力？'</li><li style='margin-bottom: 6px;'>回答要点：1-WL 是纯离散维度的同构判定，对图的微小扰动不具备连续稳定性；真实物理世界分子相似性是连续的度量空间，必须通过拓扑距离保持性等定量框架来刻画。</li></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            人工智能顶会低算力高质量精选论文自学库 · 针对单张消费级显卡（RTX 4090 24G）深度定制与精读
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#03 红杉：可扩展且鲁棒的树状动态投机采样 - 顶会论文精读深度解析</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.68;
+            margin: 0;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+            padding: 42px;
+            border: 1px solid var(--border);
+        }
+        .back-nav {
+            margin-bottom: 25px;
+        }
+        .back-nav a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+        }
+        .header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+        .badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        .badge-track {
+            background: var(--primary);
+            color: white;
+        }
+        .badge-venue {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-honor {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .badge-formula {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        h1.title-zh {
+            font-size: 1.95rem;
+            margin: 0 0 10px 0;
+            line-height: 1.35;
+            color: #0f172a;
+            font-weight: 800;
+        }
+        h2.title-en {
+            font-size: 1.15rem;
+            margin: 0 0 18px 0;
+            line-height: 1.4;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .meta-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        .meta-bar a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .card-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .section-box {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 26px 28px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        .section-title span.icon {
+            font-size: 1.35rem;
+        }
+        .content-body {
+            font-size: 1.02rem;
+            color: #334155;
+            line-height: 1.75;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-nav">
+            <a href="../index.html">← 返回 50 篇顶会论文全景导航大盘</a>
+        </div>
+
+        <div class="header">
+            <div class="badges">
+                <span class="badge badge-track">推理加速与显存优化</span>
+                <span class="badge badge-venue">NeurIPS 2024</span>
+                <span class="badge badge-honor">Oral</span>
+                <span class="badge badge-formula">💡 灵感范式：约束倒逼法</span>
+            </div>
+            <h1 class="title-zh">#03 红杉：可扩展且鲁棒的树状动态投机采样</h1>
+            <h2 class="title-en">Sequoia: Scalable and Robust Speculative Decoding</h2>
+            <div class="meta-bar">
+                <span>⚡ <strong>4090 算力开销：</strong>1x 4090 (Tree-based 采样推理，1 小时跑完测试集)</span>
+                <span>📄 <a href="https://arxiv.org/pdf/2402.12374.pdf" target="_blank">在线 PDF 原文</a></span>
+                <span>📁 <a href="../pdfs/03_Sequoia__Scalable_and_Robust_Speculative_Decoding.pdf" target="_blank">本地离线 PDF</a></span>
+                <span>🔗 <a href="https://arxiv.org/abs/2402.12374" target="_blank">arXiv 页面</a></span>
+                <span>💻 <a href="https://github.com/Infini-AI-Lab/Sequoia" target="_blank">官方/推荐代码库</a></span>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <!-- 1. 核心问题与 Idea 诞生直觉 -->
+            <div class="section-box" style="border-left: 6px solid #2563eb;">
+                <div class="section-title"><span class="icon">📌</span> 一、 核心痛点与底层 Idea 诞生直觉</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【痛点与背景】</strong><br/>传统的投机采样是一条单一的链式路径（Linear Draft Chain）。只要小模型在第 1 个 Token 猜错了，后面即使猜对了 5 个也会被强制全部作废，在遇到分支可能性多的开放生成或高采样温度时，接受率会暴跌至 1.1x。</p><p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【核心 Idea】</strong><br/>既然线性猜测容易夭折，不如让草稿模型展开为一颗'推测树'（Tree-based Speculative）。大模型在单次前向传播中通过定制的树状注意力掩码（Tree Attention Mask），同时并行验证这棵树上的所有叶子路径。Sequoia 进一步引入动态规划，根据不同硬件算力和采样温度，在多项式时间内自适应搜索出最优的树拓扑结构。</p>
+                </div>
+            </div>
+
+            <!-- 2. 具体工作与方法论深度拆解 -->
+            <div class="section-box">
+                <div class="section-title"><span class="icon">⚙️</span> 二、 具体工作与算法/架构深度拆解</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【具体工作与方法拆解】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>树状注意力矩阵（Tree Masking）：在 Target 模型验证时，通过将 Attention Mask 改为有向无环图因果掩码，让同一 Batch 内的 Token 仅与自身所在的分支祖先计算注意力，极大节省重复前向开销。</li><li style='margin-bottom: 6px;'>最优树动态规划求解器：定义一个硬件执行代价模型，将验证节点数和分支深度的算力预算转化为整数规划问题，利用 DP 动态解出当前任务下收益/成本比最大的采样树形态。</li><li style='margin-bottom: 6px;'>鲁棒采样分布校准：针对高 Temperature（高随机性）采样场景，修正了多分支间的接受概率归一化，彻底解决了传统推测采样在随机创作场景加速失效的顽疾。</li></ul>
+                </div>
+            </div>
+
+            <!-- 3. 核心实验设计与关键结论 -->
+            <div class="section-box">
+                <div class="section-title"><span class="icon">📊</span> 三、 核心实验评测与关键结论</div>
+                <div class="content-body">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【实验与关键结论】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px;'><li style='margin-bottom: 6px;'>在 LLaMA-2-7B/70B 以及 Vicuna 上评测代码、数学和通用问答。</li><li style='margin-bottom: 6px;'>关键成果：无论采样温度是 0（贪心）还是 1.0（随机创意），Sequoia 均实现了稳定超过 3.5x~4.0x 的加速比，将传统投机采样的极限加速比推升了近一倍。</li></ul>
+                </div>
+            </div>
+
+            <!-- 4. 单张 4090 实验与复现指南 -->
+            <div class="section-box" style="background: #faf5ff; border-color: #e9d5ff;">
+                <div class="section-title" style="color: #6b21a8;"><span class="icon">🛠️</span> 四、 单张 4090 动手与玩具实验指南 (Toy Experiment)</div>
+                <div class="content-body" style="color: #581c87;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【4090 复现指引】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>依赖库：利用作者开源的 Sequoia 仓库，或在 HuggingFace 中构建静态 Tree Cache。</li><li style='margin-bottom: 6px;'>实验设计：在 4090 上载入 LLaMA-2-7B，构造一个简单的 3 层非对称树（主干保留 Top-2，分支保留 Top-1），对比传统链式投机，观察代码补全任务上的有效接受 Token 数（Acceptance Length）。</li></ul>
+                </div>
+            </div>
+
+            <!-- 5. 研究生课题启发与创新切入点 -->
+            <div class="section-box" style="background: #f0fdf4; border-color: #bbf7d0;">
+                <div class="section-title" style="color: #166534;"><span class="icon">🚀</span> 五、 研究生选题启发与后续创新切入点</div>
+                <div class="content-body" style="color: #14532d;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【研究生课题切入点】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px; list-style-type: decimal;'><li style='margin-bottom: 6px;'>语法约束树搜索：在生成 JSON、SQL 等高度结构化代码时，将语法分析器的确定性规则直接融入投机树的分支剪枝中。</li><li style='margin-bottom: 6px;'>结合量化草稿头：在基座顶层挂一个仅有 2 层的量化多头预测器（Medusa 架构）来构建这棵树。</li></ul>
+                </div>
+            </div>
+
+            <!-- 6. 工业界对口岗位与秋招高频面试真题 -->
+            <div class="section-box" style="background: #fffbeb; border-color: #fde68a;">
+                <div class="section-title" style="color: #92400e;"><span class="icon">💼</span> 六、 工业界对口岗位与秋招高频面试真题拆解</div>
+                <div class="content-body" style="color: #78350f;">
+                    <p style='margin: 8px 0; line-height: 1.7;'><strong style='color:#0f172a; font-size:1.05rem; display:inline-block; margin-top:8px; margin-bottom:4px;'>【工业界面试考点】</strong><br/></p><ul style='margin: 8px 0; padding-left: 24px;'><li style='margin-bottom: 6px;'>目标岗位：AI Infra、高并发模型服务开发。</li><li style='margin-bottom: 6px;'>高频真题：'Tree Attention 在底层是如何做 KV Cache 存储的？多个分支共享父节点 KV Cache 会带来什么显存访问连续性挑战？'</li><li style='margin-bottom: 6px;'>回答要点：需解释前缀共享机制；使用逻辑指针索引或 Paged Tree Layout，说明如果不做连续内存重排会导致 GPU 非对齐读取瓶颈。</li></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            人工智能顶会低算力高质量精选论文自学库 · 针对单张消费级显卡（RTX 4090 24G）深度定制与精读
+        </div>
+    </div>
+</body>
+</html>

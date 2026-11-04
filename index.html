@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人工智能顶会低算力高品味精选论文全景库 (50篇中文精读版)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+        .header-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 42px 46px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+        }
+        h1 {
+            margin: 0 0 12px 0;
+            font-size: 2.3rem;
+            letter-spacing: -0.5px;
+            font-weight: 800;
+        }
+        p.subtitle {
+            margin: 0 0 25px 0;
+            color: #94a3b8;
+            font-size: 1.08rem;
+            line-height: 1.6;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .stat-val {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+        .stat-lbl {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+        .controls {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: #475569;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            max-width: 420px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 9px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-size: 0.92rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        .search-box input:focus {
+            border-color: #2563eb;
+        }
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th {
+            background: #f8fafc;
+            padding: 15px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+        tr:hover td {
+            background: #f8fafc;
+        }
+        a.paper-title-zh {
+            color: #0f172a;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.08rem;
+            line-height: 1.4;
+            display: inline-block;
+        }
+        a.paper-title-zh:hover {
+            color: #2563eb;
+        }
+        .paper-title-en {
+            color: #64748b;
+            font-size: 0.88rem;
+            margin-top: 3px;
+            line-height: 1.35;
+        }
+        .badge {
+            padding: 5px 11px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-venue { background: #e0f2fe; color: #0284c7; }
+        .badge-honor { background: #fef3c7; color: #d97706; }
+        .btn-action {
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-align: center;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-report { background: #2563eb; color: white; }
+        .btn-report:hover { background: #1d4ed8; }
+        .btn-pdf { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-pdf:hover { background: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-hero">
+            <h1>🎓 人工智能顶会低算力高质量精选论文库 (50篇中文精读版)</h1>
+            <p class="subtitle">严格面向单张消费级显卡（RTX 4090 24GB）深度定制 · 覆盖 ICLR, ICML, NeurIPS, ACL, RecSys, KDD 最佳论文与顶级 Oral 报告</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-val">50 篇</div>
+                    <div class="stat-lbl">全部中英双语详解 + PDF 原文</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val">100% 4090</div>
+                    <div class="stat-lbl">全可在单张消费级显卡或 CPU 复现</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val">6 大赛道</div>
+                    <div class="stat-lbl">加速 / 机制 / 对齐 / 诊断 / 搜广推 / 小模型</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val">7 维解析</div>
+                    <div class="stat-lbl">痛点 / 算法拆解 / 实验 / 动手 / 选题 / 面试题</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterTrack('all')">全部 (50)</button>
+                <button class="filter-btn" onclick="filterTrack('推理加速与显存优化')">推理加速 (8)</button>
+                <button class="filter-btn" onclick="filterTrack('机制可解释性与表示工程')">机制解释 (9)</button>
+                <button class="filter-btn" onclick="filterTrack('轻量微调、对齐与损失函数')">轻量对齐 (9)</button>
+                <button class="filter-btn" onclick="filterTrack('诊断科学、理论与评测真实性')">诊断评测 (8)</button>
+                <button class="filter-btn" onclick="filterTrack('搜广推与生成式推荐')">搜广推 (8)</button>
+                <button class="filter-btn" onclick="filterTrack('数据质量、小模型极限与架构巧思')">小模型与架构 (8)</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 搜索中文标题、英文、会议、赛道、核心考点..." onkeyup="filterSearch()">
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">序号</th>
+                        <th>论文中文标题 / 英文原名 / 赛道与范式</th>
+                        <th style="width: 100px;">会议</th>
+                        <th style="width: 140px;">顶会荣誉</th>
+                        <th style="width: 190px;">4090 算力评估</th>
+                        <th style="width: 110px;">快速查阅</th>
+                    </tr>
+                </thead>
+                <tbody id="papersTable">
+                    
+        <tr data-track="推理加速与显存优化" data-search="模型告诉你该扔掉什么：基于自适应注意力的大模型 kv 缓存压缩 model tells you what to discard: adaptive kv cache compression for llms iclr 2024 推理加速与显存优化 奥卡姆剃刀法 honorable mention">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#01</td>
+            <td>
+                <a class="paper-title-zh" href="reports/01_Model_Tells_You_What_to_Discard__Adaptive_KV_Cache_Compressi.html">模型告诉你该扔掉什么：基于自适应注意力的大模型 KV 缓存压缩</a>
+                <div class="paper-title-en">Model Tells You What to Discard: Adaptive KV Cache Compression for LLMs</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Honorable Mention</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (评测 7B 模型吞吐与困惑度，约 1.5 小时)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/01_Model_Tells_You_What_to_Discard__Adaptive_KV_Cache_Compressi.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.01801.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="通过投机采样实现 transformer 极速推理 fast inference from transformers via speculative decoding icml 2023 推理加速与显存优化 跨界移植法 foundational milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#02</td>
+            <td>
+                <a class="paper-title-zh" href="reports/02_Fast_Inference_from_Transformers_via_Speculative_Decoding.html">通过投机采样实现 Transformer 极速推理</a>
+                <div class="paper-title-en">Fast Inference from Transformers via Speculative Decoding</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICML 2023</span></td>
+            <td><span class="badge badge-honor">Foundational Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (使用 1B Draft + 7B Target 模型，半小时跑通基准)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/02_Fast_Inference_from_Transformers_via_Speculative_Decoding.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2211.17192.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="红杉：可扩展且鲁棒的树状动态投机采样 sequoia: scalable and robust speculative decoding neurips 2024 推理加速与显存优化 约束倒逼法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#03</td>
+            <td>
+                <a class="paper-title-zh" href="reports/03_Sequoia__Scalable_and_Robust_Speculative_Decoding.html">红杉：可扩展且鲁棒的树状动态投机采样</a>
+                <div class="paper-title-en">Sequoia: Scalable and Robust Speculative Decoding</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">约束倒逼法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (Tree-based 采样推理，1 小时跑完测试集)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/03_Sequoia__Scalable_and_Robust_Speculative_Decoding.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2402.12374.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="感知硬件 io 的快速内存高效精确注意力 flashattention: fast and memory-efficient exact attention with io-awareness neurips 2022 推理加速与显存优化 跨界移植法 outstanding paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#04</td>
+            <td>
+                <a class="paper-title-zh" href="reports/04_FlashAttention__Fast_and_Memory-Efficient_Exact_Attention_wi.html">感知硬件 IO 的快速内存高效精确注意力</a>
+                <div class="paper-title-en">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2022</span></td>
+            <td><span class="badge badge-honor">Outstanding Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (CUDA/Triton 算子基准测试，无需训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/04_FlashAttention__Fast_and_Memory-Efficient_Exact_Attention_wi.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2205.14135.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="具备更佳并行性与工作划分的极速注意力算子二代 flashattention-2: faster attention with better parallelism and work partitioning iclr 2024 推理加速与显存优化 显微镜法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#05</td>
+            <td>
+                <a class="paper-title-zh" href="reports/05_FlashAttention-2__Faster_Attention_with_Better_Parallelism_a.html">具备更佳并行性与工作划分的极速注意力算子二代</a>
+                <div class="paper-title-en">FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (Triton / CUDA Profiling 测试，仅需几分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/05_FlashAttention-2__Faster_Attention_with_Better_Parallelism_a.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2307.08691.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="重击者预言机：基于显著 token 动态保留的大模型长文本高效推理 h2o: heavy-hitter oracle for efficient generative inference of large language models neurips 2023 推理加速与显存优化 奥卡姆剃刀法 notable paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#06</td>
+            <td>
+                <a class="paper-title-zh" href="reports/06_H2O__Heavy-Hitter_Oracle_for_Efficient_Generative_Inference_.html">重击者预言机：基于显著 Token 动态保留的大模型长文本高效推理</a>
+                <div class="paper-title-en">H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Notable Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (加载 7B 模型测试超长上下文，显存占用仅 8G)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/06_H2O__Heavy-Hitter_Oracle_for_Efficient_Generative_Inference_.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2306.14048.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="激活感知权重量化：大模型压缩与硬件加速 awq: activation-aware weight quantization for llm compression and acceleration mlsys 2024 推理加速与显存优化 显微镜法 best paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#07</td>
+            <td>
+                <a class="paper-title-zh" href="reports/07_AWQ__Activation-aware_Weight_Quantization_for_LLM_Compressio.html">激活感知权重量化：大模型压缩与硬件加速</a>
+                <div class="paper-title-en">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">MLSys 2024</span></td>
+            <td><span class="badge badge-honor">Best Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (量化 7B/13B 模型只需 15 分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/07_AWQ__Activation-aware_Weight_Quantization_for_LLM_Compressio.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2306.00978.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="推理加速与显存优化" data-search="通过推测拒绝实现快速 best-of-n 解码 fast best-of-n decoding via speculative rejection neurips 2024 推理加速与显存优化 约束倒逼法 notable paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#08</td>
+            <td>
+                <a class="paper-title-zh" href="reports/08_Fast_Best-of-N_Decoding_via_Speculative_Rejection.html">通过推测拒绝实现快速 Best-of-N 解码</a>
+                <div class="paper-title-en">Fast Best-of-N Decoding via Speculative Rejection</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#2563eb; margin-right:6px;"></span>
+                    <strong style="color:#334155;">推理加速与显存优化</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">约束倒逼法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Notable Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (采样推理评测，2 小时完成数学基准测试)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/08_Fast_Best-of-N_Decoding_via_Speculative_Rejection.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2406.14815.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="表示工程：自顶向下的 ai 透明性探索与神经行为调控 representation engineering: a top-down approach to ai transparency iclr 2024 机制可解释性与表示工程 显微镜法 spotlight">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#09</td>
+            <td>
+                <a class="paper-title-zh" href="reports/09_Representation_Engineering__A_Top-Down_Approach_to_AI_Transp.html">表示工程：自顶向下的 AI 透明性探索与神经行为调控</a>
+                <div class="paper-title-en">Representation Engineering: A Top-Down Approach to AI Transparency</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Spotlight</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (只需前向推理提取激活并做向量加减，零训练，10分钟出结果)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/09_Representation_Engineering__A_Top-Down_Approach_to_AI_Transp.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.01405.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="上下文分类任务中数据依赖与突变学习的机制基础 the mechanistic basis of data dependence and abrupt learning in an in-context classification task iclr 2024 机制可解释性与表示工程 显微镜法 honorable mention">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#10</td>
+            <td>
+                <a class="paper-title-zh" href="reports/10_The_Mechanistic_Basis_of_Data_Dependence_and_Abrupt_Learning.html">上下文分类任务中数据依赖与突变学习的机制基础</a>
+                <div class="paper-title-en">The Mechanistic Basis of Data Dependence and Abrupt Learning in an In-Context Classification Task</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Honorable Mention</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 或 CPU (在玩具合成数据上训练微型模型，几十分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/10_The_Mechanistic_Basis_of_Data_Dependence_and_Abrupt_Learning.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2312.03002.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="上下文学习与归纳头回路：大模型少样本学习的机械原理 in-context learning and induction heads anthropic research 机制可解释性与表示工程 显微镜法 foundational milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#11</td>
+            <td>
+                <a class="paper-title-zh" href="reports/11_In-context_Learning_and_Induction_Heads.html">上下文学习与归纳头回路：大模型少样本学习的机械原理</a>
+                <div class="paper-title-en">In-context Learning and Induction Heads</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Anthropic Research</span></td>
+            <td><span class="badge badge-honor">Foundational Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (运行 125M 小模型的前向注意力探针)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/11_In-context_Learning_and_Induction_Heads.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2209.11895.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="真理的几何：大语言模型中真值的涌现线性表征 the geometry of truth: emergent linear representations of truth-value in llms neurips 2023 / iclr 2024 机制可解释性与表示工程 拆台法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#12</td>
+            <td>
+                <a class="paper-title-zh" href="reports/12_The_Geometry_of_Truth__Emergent_Linear_Representations_of_Tr.html">真理的几何：大语言模型中真值的涌现线性表征</a>
+                <div class="paper-title-en">The Geometry of Truth: Emergent Linear Representations of Truth-Value in LLMs</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023 / ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (只需单次推理提取表征，训练线性分类器仅需 5 分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/12_The_Geometry_of_Truth__Emergent_Linear_Representations_of_Tr.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.06824.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="基于机制可解释性度量顿悟的进展指标：打开训练动力学黑盒 progress measures for grokking via mechanistic interpretability iclr 2023 机制可解释性与表示工程 显微镜法 notable-top-5%">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#13</td>
+            <td>
+                <a class="paper-title-zh" href="reports/13_Progress_Measures_for_Grokking_via_Mechanistic_Interpretabil.html">基于机制可解释性度量顿悟的进展指标：打开训练动力学黑盒</a>
+                <div class="paper-title-en">Progress Measures for Grokking via Mechanistic Interpretability</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2023</span></td>
+            <td><span class="badge badge-honor">Notable-top-5%</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在模算术任务上训练单层 Transformer，几十分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/13_Progress_Measures_for_Grokking_via_Mechanistic_Interpretabil.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2301.05217.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="迈向单义性：利用稀疏自编码字典学习分解语言模型特征 towards monosemanticity: decomposing language models with dictionary learning anthropic 2023 机制可解释性与表示工程 跨界移植法 landmark / sae pioneer">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#14</td>
+            <td>
+                <a class="paper-title-zh" href="reports/14_Towards_Monosemanticity__Decomposing_Language_Models_With_Di.html">迈向单义性：利用稀疏自编码字典学习分解语言模型特征</a>
+                <div class="paper-title-en">Towards Monosemanticity: Decomposing Language Models With Dictionary Learning</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Anthropic 2023</span></td>
+            <td><span class="badge badge-honor">Landmark / SAE Pioneer</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在小模型单层残差流上训练 Sparse Autoencoder，约 3 小时)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/14_Towards_Monosemanticity__Decomposing_Language_Models_With_Di.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2309.08600.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="在 gpt 中定位与外科手术式编辑事实关联：模型知识精准改写 locating and editing factual associations in gpt (rome) neurips 2022 机制可解释性与表示工程 拆台法 outstanding paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#15</td>
+            <td>
+                <a class="paper-title-zh" href="reports/15_Locating_and_Editing_Factual_Associations_in_GPT_(ROME).html">在 GPT 中定位与外科手术式编辑事实关联：模型知识精准改写</a>
+                <div class="paper-title-en">Locating and Editing Factual Associations in GPT (ROME)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2022</span></td>
+            <td><span class="badge badge-honor">Outstanding Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (单点知识定位与重写仅需 5 分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/15_Locating_and_Editing_Factual_Associations_in_GPT_(ROME).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2202.05262.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="在 transformer 中实现超大规模记忆批量外科手术编辑 mass-editing memory in a transformer (memit) iclr 2023 机制可解释性与表示工程 跨界移植法 notable paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#16</td>
+            <td>
+                <a class="paper-title-zh" href="reports/16_Mass-Editing_Memory_in_a_Transformer_(MEMIT).html">在 Transformer 中实现超大规模记忆批量外科手术编辑</a>
+                <div class="paper-title-en">Mass-Editing Memory in a Transformer (MEMIT)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2023</span></td>
+            <td><span class="badge badge-honor">Notable Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (单卡批量编辑 1000~2000 条记忆约 20 分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/16_Mass-Editing_Memory_in_a_Transformer_(MEMIT).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2210.07229.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="机制可解释性与表示工程" data-search="纯粹扩大模型规模并不能改善视觉模型的机制可解释性 scale alone does not improve mechanistic interpretability in vision models neurips 2023 机制可解释性与表示工程 拆台法 spotlight">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#17</td>
+            <td>
+                <a class="paper-title-zh" href="reports/17_Scale_Alone_Does_Not_Improve_Mechanistic_Interpretability_in.html">纯粹扩大模型规模并不能改善视觉模型的机制可解释性</a>
+                <div class="paper-title-en">Scale Alone Does Not Improve Mechanistic Interpretability in Vision Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#7c3aed; margin-right:6px;"></span>
+                    <strong style="color:#334155;">机制可解释性与表示工程</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Spotlight</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (分析轻量视觉模型表征与神经元多义性)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/17_Scale_Alone_Does_Not_Improve_Mechanistic_Interpretability_in.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2307.05471.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="直接偏好优化：你的语言模型暗藏着一个奖励模型 direct preference optimization: your language model is secretly a reward model (dpo) neurips 2023 轻量微调、对齐与损失函数 跨界移植法 runner-up">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#18</td>
+            <td>
+                <a class="paper-title-zh" href="reports/18_Direct_Preference_Optimization__Your_Language_Model_is_Secre.html">直接偏好优化：你的语言模型暗藏着一个奖励模型</a>
+                <div class="paper-title-en">Direct Preference Optimization: Your Language Model is Secretly a Reward Model (DPO)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Runner-Up</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (LoRA 微调 7B 模型约 1.5 小时完成)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/18_Direct_Preference_Optimization__Your_Language_Model_is_Secre.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.18290.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="无参考模型的极简偏好优化：大模型对齐的极简主义巅峰 simpo: simple preference optimization with a reference-free reward neurips 2024 轻量微调、对齐与损失函数 奥卡姆剃刀法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#19</td>
+            <td>
+                <a class="paper-title-zh" href="reports/19_SimPO__Simple_Preference_Optimization_with_a_Reference-Free_.html">无参考模型的极简偏好优化：大模型对齐的极简主义巅峰</a>
+                <div class="paper-title-en">SimPO: Simple Preference Optimization with a Reference-Free Reward</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (显存占用比 DPO 减半，微调仅需 1 小时)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/19_SimPO__Simple_Preference_Optimization_with_a_Reference-Free_.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2405.14734.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="大语言模型的低秩自适应微调：轻量化微调的奠基基石 lora: low-rank adaptation of large language models iclr 2022 轻量微调、对齐与损失函数 约束倒逼法 all-time classic milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#20</td>
+            <td>
+                <a class="paper-title-zh" href="reports/20_LoRA__Low-Rank_Adaptation_of_Large_Language_Models.html">大语言模型的低秩自适应微调：轻量化微调的奠基基石</a>
+                <div class="paper-title-en">LoRA: Low-Rank Adaptation of Large Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">约束倒逼法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2022</span></td>
+            <td><span class="badge badge-honor">All-time Classic Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (可微调 7B~14B 模型，单任务 30 分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/20_LoRA__Low-Rank_Adaptation_of_Large_Language_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2106.09685.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="量化大语言模型的高效微调：单张消费级显卡微调大模型之王 qlora: efficient finetuning of quantized llms neurips 2023 轻量微调、对齐与损失函数 跨界移植法 oral / high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#21</td>
+            <td>
+                <a class="paper-title-zh" href="reports/21_QLoRA__Efficient_Finetuning_of_Quantized_LLMs.html">量化大语言模型的高效微调：单张消费级显卡微调大模型之王</a>
+                <div class="paper-title-en">QLoRA: Efficient Finetuning of Quantized LLMs</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Oral / High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (能在单张 24G 显卡上微调 33B 甚至 65B 超大模型！)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/21_QLoRA__Efficient_Finetuning_of_Quantized_LLMs.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.14314.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="无参考模型的单体胜负几率偏好优化：微调与对齐一步到位 orpo: monolithic preference optimization without reference model emnlp 2024 轻量微调、对齐与损失函数 奥卡姆剃刀法 high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#22</td>
+            <td>
+                <a class="paper-title-zh" href="reports/22_ORPO__Monolithic_Preference_Optimization_without_Reference_M.html">无参考模型的单体胜负几率偏好优化：微调与对齐一步到位</a>
+                <div class="paper-title-en">ORPO: Monolithic Preference Optimization without Reference Model</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">EMNLP 2024</span></td>
+            <td><span class="badge badge-honor">High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (SFT 与对齐合二为一，训练速度极快)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/22_ORPO__Monolithic_Preference_Optimization_without_Reference_M.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2403.07691.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="基于前景理论效用优化的大模型单点对齐：告别成对偏好数据 kto: model alignment as prospect theoretic optimization icml 2024 轻量微调、对齐与损失函数 跨界移植法 notable paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#23</td>
+            <td>
+                <a class="paper-title-zh" href="reports/23_KTO__Model_Alignment_as_Prospect_Theoretic_Optimization.html">基于前景理论效用优化的大模型单点对齐：告别成对偏好数据</a>
+                <div class="paper-title-en">KTO: Model Alignment as Prospect Theoretic Optimization</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICML 2024</span></td>
+            <td><span class="badge badge-honor">Notable Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (只需单条点赞/点踩数据，无需成对数据，极易获取)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/23_KTO__Model_Alignment_as_Prospect_Theoretic_Optimization.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2402.01306.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="对比解码：将开放式文本生成转化为两个模型的差分差分优化 contrastive decoding: open-ended text generation as optimization acl 2023 轻量微调、对齐与损失函数 拆台法 outstanding paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#24</td>
+            <td>
+                <a class="paper-title-zh" href="reports/24_Contrastive_Decoding__Open-ended_Text_Generation_as_Optimiza.html">对比解码：将开放式文本生成转化为两个模型的差分差分优化</a>
+                <div class="paper-title-en">Contrastive Decoding: Open-ended Text Generation as Optimization</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACL 2023</span></td>
+            <td><span class="badge badge-honor">Outstanding Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (无需任何训练，纯粹在推理阶段相减两个模型的 Logits)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/24_Contrastive_Decoding__Open-ended_Text_Generation_as_Optimiza.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2210.15097.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="并非所有 token 都是预训练所需：选择性语言建模与数据效率飞跃 not all tokens are what you need for pretraining (rho-1) neurips 2024 轻量微调、对齐与损失函数 拆台法 runner-up">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#25</td>
+            <td>
+                <a class="paper-title-zh" href="reports/25_Not_All_Tokens_Are_What_You_Need_for_Pretraining_(Rho-1).html">并非所有 Token 都是预训练所需：选择性语言建模与数据效率飞跃</a>
+                <div class="paper-title-en">Not All Tokens Are What You Need for Pretraining (Rho-1)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Runner-Up</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在小模型或下游微调上进行选择性损失训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/25_Not_All_Tokens_Are_What_You_Need_for_Pretraining_(Rho-1).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2404.07965.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="轻量微调、对齐与损失函数" data-search="对齐中少即是多：浅层对齐假说与千条高质量样本的威力 lima: less is more for alignment neurips 2023 轻量微调、对齐与损失函数 奥卡姆剃刀法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#26</td>
+            <td>
+                <a class="paper-title-zh" href="reports/26_LIMA__Less_Is_More_for_Alignment.html">对齐中少即是多：浅层对齐假说与千条高质量样本的威力</a>
+                <div class="paper-title-en">LIMA: Less Is More for Alignment</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#059669; margin-right:6px;"></span>
+                    <strong style="color:#334155;">轻量微调、对齐与损失函数</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (仅需 1000 条精选样本，微调 20 分钟即出炉)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/26_LIMA__Less_Is_More_for_Alignment.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.11206.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="大模型涌现能力是指标非线性的海市蜃楼吗？击碎行业神话 are emergent abilities of large language models a mirage? neurips 2023 诊断科学、理论与评测真实性 拆台法 outstanding paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#27</td>
+            <td>
+                <a class="paper-title-zh" href="reports/27_Are_Emergent_Abilities_of_Large_Language_Models_a_Mirage_.html">大模型涌现能力是指标非线性的海市蜃楼吗？击碎行业神话</a>
+                <div class="paper-title-en">Are Emergent Abilities of Large Language Models a Mirage?</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Outstanding Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 算力 (普通 CPU 几秒钟运行数学统计与画图)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/27_Are_Emergent_Abilities_of_Large_Language_Models_a_Mirage_.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2304.15004.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="证明黑盒语言模型中的测试集污染：隔空抓出刷榜作弊 proving test set contamination in black-box language models iclr 2024 诊断科学、理论与评测真实性 拆台法 honorable mention">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#28</td>
+            <td>
+                <a class="paper-title-zh" href="reports/28_Proving_Test_Set_Contamination_in_Black-Box_Language_Models.html">证明黑盒语言模型中的测试集污染：隔空抓出刷榜作弊</a>
+                <div class="paper-title-en">Proving Test Set Contamination in Black-Box Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Honorable Mention</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">近乎 0 算力 (调用少量黑盒 API 采样，进行置换统计检验)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/28_Proving_Test_Set_Contamination_in_Black-Box_Language_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.17623.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="与更具说服力的大模型辩论通往更真实的答案：弱人类监督强 ai 的破局之道 debating with more persuasive llms leads to more truthful answers icml 2024 诊断科学、理论与评测真实性 跨界移植法 best paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#29</td>
+            <td>
+                <a class="paper-title-zh" href="reports/29_Debating_with_More_Persuasive_LLMs_Leads_to_More_Truthful_An.html">与更具说服力的大模型辩论通往更真实的答案：弱人类监督强 AI 的破局之道</a>
+                <div class="paper-title-en">Debating with More Persuasive LLMs Leads to More Truthful Answers</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICML 2024</span></td>
+            <td><span class="badge badge-honor">Best Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">轻量 API 或 1x 4090 (多 Agent 角色交互提示，无反向训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/29_Debating_with_More_Persuasive_LLMs_Leads_to_More_Truthful_An.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2402.06782.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="不可能的语言模型：神经网络能否真正学习反常语法规则 mission: impossible language models acl 2024 诊断科学、理论与评测真实性 拆台法 best paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#30</td>
+            <td>
+                <a class="paper-title-zh" href="reports/30_Mission__Impossible_Language_Models.html">不可能的语言模型：神经网络能否真正学习反常语法规则</a>
+                <div class="paper-title-en">Mission: Impossible Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACL 2024</span></td>
+            <td><span class="badge badge-honor">Best Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在微型人工合成语法上进行轻量探针训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/30_Mission__Impossible_Language_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2401.06416.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="大语言模型目前尚无法自主纠正推理错误：击穿自纠错伪命题 large language models cannot self-correct reasoning yet iclr 2024 诊断科学、理论与评测真实性 拆台法 oral">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#31</td>
+            <td>
+                <a class="paper-title-zh" href="reports/31_Large_Language_Models_Cannot_Self-Correct_Reasoning_Yet.html">大语言模型目前尚无法自主纠正推理错误：击穿自纠错伪命题</a>
+                <div class="paper-title-en">Large Language Models Cannot Self-Correct Reasoning Yet</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Oral</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">轻量 API 或 1x 4090 (自纠错 Prompt 流程采样测试)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/31_Large_Language_Models_Cannot_Self-Correct_Reasoning_Yet.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.01798.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="通用基座模型能超越专业精调吗：组合式提示工程的极限威力 can generalist foundation models outcompete special-purpose tuning? (medprompt) microsoft research / icml 2024 诊断科学、理论与评测真实性 奥卡姆剃刀法 landmark prompt study">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#32</td>
+            <td>
+                <a class="paper-title-zh" href="reports/32_Can_Generalist_Foundation_Models_Outcompete_Special-Purpose_.html">通用基座模型能超越专业精调吗：组合式提示工程的极限威力</a>
+                <div class="paper-title-en">Can Generalist Foundation Models Outcompete Special-Purpose Tuning? (Medprompt)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Microsoft Research / ICML 2024</span></td>
+            <td><span class="badge badge-honor">Landmark Prompt Study</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">轻量 API 或 1x 4090 (纯提示工作流组合设计，零训练成本)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/32_Can_Generalist_Foundation_Models_Outcompete_Special-Purpose_.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2311.16452.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="思维树：用大语言模型进行深思熟虑的主动问题求解 tree of thoughts: deliberate problem solving with large language models neurips 2023 诊断科学、理论与评测真实性 跨界移植法 notable paper / high impact">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#33</td>
+            <td>
+                <a class="paper-title-zh" href="reports/33_Tree_of_Thoughts__Deliberate_Problem_Solving_with_Large_Lang.html">思维树：用大语言模型进行深思熟虑的主动问题求解</a>
+                <div class="paper-title-en">Tree of Thoughts: Deliberate Problem Solving with Large Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Notable Paper / High Impact</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (纯推理树搜索，无训练)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/33_Tree_of_Thoughts__Deliberate_Problem_Solving_with_Large_Lang.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.10601.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="诊断科学、理论与评测真实性" data-search="顿悟：小型算法数据集上超越过拟合的泛化飞跃之谜 grokking: generalization beyond overfitting on small algorithmic datasets iclr 2022 诊断科学、理论与评测真实性 显微镜法 foundational discovery">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#34</td>
+            <td>
+                <a class="paper-title-zh" href="reports/34_Grokking__Generalization_Beyond_Overfitting_on_Small_Algorit.html">顿悟：小型算法数据集上超越过拟合的泛化飞跃之谜</a>
+                <div class="paper-title-en">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#d97706; margin-right:6px;"></span>
+                    <strong style="color:#334155;">诊断科学、理论与评测真实性</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2022</span></td>
+            <td><span class="badge badge-honor">Foundational Discovery</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (玩具任务训练几小时即可复现历史曲线)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/34_Grokking__Generalization_Beyond_Overfitting_on_Small_Algorit.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2201.02177.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="减少负采样训练中序列推荐的过度自信：广义校准损失与概率真实性 gsasrec: reducing overconfidence in sequential recommendation trained with negative sampling acm recsys 2023 搜广推与生成式推荐 拆台法 best full paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#35</td>
+            <td>
+                <a class="paper-title-zh" href="reports/35_gSASRec__Reducing_Overconfidence_in_Sequential_Recommendatio.html">减少负采样训练中序列推荐的过度自信：广义校准损失与概率真实性</a>
+                <div class="paper-title-en">gSASRec: Reducing Overconfidence in Sequential Recommendation Trained with Negative Sampling</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM RecSys 2023</span></td>
+            <td><span class="badge badge-honor">Best Full Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在 MovieLens / Amazon 数据集上运行 20~30 分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/35_gSASRec__Reducing_Overconfidence_in_Sequential_Recommendatio.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2308.07192.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="面向序列推荐的数据集再生增强框架：数据为中心的推荐革命 dataset regeneration for sequential recommendation (dr4sr) acm kdd 2024 搜广推与生成式推荐 奥卡姆剃刀法 best student paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#36</td>
+            <td>
+                <a class="paper-title-zh" href="reports/36_Dataset_Regeneration_for_Sequential_Recommendation_(DR4SR).html">面向序列推荐的数据集再生增强框架：数据为中心的推荐革命</a>
+                <div class="paper-title-en">Dataset Regeneration for Sequential Recommendation (DR4SR)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM KDD 2024</span></td>
+            <td><span class="badge badge-honor">Best Student Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (训练轻量重构器与下游基准评测，单卡轻松搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/36_Dataset_Regeneration_for_Sequential_Recommendation_(DR4SR).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2406.18974.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="基于生成式语义检索的下一代推荐系统：颠覆双塔内积模式 recommender systems with generative retrieval (tiger) neurips 2023 搜广推与生成式推荐 跨界移植法 oral / paradigm shift">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#37</td>
+            <td>
+                <a class="paper-title-zh" href="reports/37_Recommender_Systems_with_Generative_Retrieval_(TIGER).html">基于生成式语义检索的下一代推荐系统：颠覆双塔内积模式</a>
+                <div class="paper-title-en">Recommender Systems with Generative Retrieval (TIGER)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Oral / Paradigm Shift</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (训练轻量残差量化 RQ-VAE 与小型自回归解码器)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/37_Recommender_Systems_with_Generative_Retrieval_(TIGER).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.05065.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="行胜于言：用于生成式推荐的万亿级轻量序列转导器 actions speak louder than words: trillion-parameter sequential transducers (hstu) icml 2024 搜广推与生成式推荐 奥卡姆剃刀法 notable paper (meta)">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#38</td>
+            <td>
+                <a class="paper-title-zh" href="reports/38_Actions_Speak_Louder_than_Words__Trillion-Parameter_Sequenti.html">行胜于言：用于生成式推荐的万亿级轻量序列转导器</a>
+                <div class="paper-title-en">Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers (HSTU)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICML 2024</span></td>
+            <td><span class="badge badge-honor">Notable Paper (Meta)</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (测试极简点积注意力和轻量序列转导器)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/38_Actions_Speak_Louder_than_Words__Trillion-Parameter_Sequenti.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2402.17152.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="简化并赋能推荐图卷积网络：奥卡姆剃刀式极简图协同过滤 lightgcn: simplifying and powering graph convolution network for recommendation acm sigir 2020 搜广推与生成式推荐 奥卡姆剃刀法 best paper / all-time classic">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#39</td>
+            <td>
+                <a class="paper-title-zh" href="reports/39_LightGCN__Simplifying_and_Powering_Graph_Convolution_Network.html">简化并赋能推荐图卷积网络：奥卡姆剃刀式极简图协同过滤</a>
+                <div class="paper-title-en">LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM SIGIR 2020</span></td>
+            <td><span class="badge badge-honor">Best Paper / All-time Classic</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在 Gowalla / Yelp 数据集上单轮仅需几分钟)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/39_LightGCN__Simplifying_and_Powering_Graph_Convolution_Network.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2002.02126.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="协同过滤的极简强 baseline：余弦对比损失的威力 simplex: a simple and strong baseline for collaborative filtering acm cikm 2021 搜广推与生成式推荐 拆台法 best paper runner-up">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#40</td>
+            <td>
+                <a class="paper-title-zh" href="reports/40_SimpleX__A_Simple_and_Strong_Baseline_for_Collaborative_Filt.html">协同过滤的极简强 Baseline：余弦对比损失的威力</a>
+                <div class="paper-title-en">SimpleX: A Simple and Strong Baseline for Collaborative Filtering</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM CIKM 2021</span></td>
+            <td><span class="badge badge-honor">Best Paper Runner-up</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (极快，大图几分钟收敛)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/40_SimpleX__A_Simple_and_Strong_Baseline_for_Collaborative_Filt.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2109.12613.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="大语言模型对齐推荐的极简两阶段调优框架：单卡打破冷启动 tallrec: an effective and efficient tuning framework to align llms with recommendation acm recsys 2023 搜广推与生成式推荐 约束倒逼法 top-cited llm4rec">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#41</td>
+            <td>
+                <a class="paper-title-zh" href="reports/41_TallRec__An_Effective_and_Efficient_Tuning_Framework_to_Alig.html">大语言模型对齐推荐的极简两阶段调优框架：单卡打破冷启动</a>
+                <div class="paper-title-en">TallRec: An Effective and Efficient Tuning Framework to Align LLMs with Recommendation</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">约束倒逼法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ACM RecSys 2023</span></td>
+            <td><span class="badge badge-honor">Top-Cited LLM4Rec</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (使用 LoRA 在单卡上微调 LLaMA-7B 约 1 小时)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/41_TallRec__An_Effective_and_Efficient_Tuning_Framework_to_Alig.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2305.00447.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="搜广推与生成式推荐" data-search="非随机缺失数据下的因果无偏推荐学习：逆倾向加权与去偏典范 unbiased recommender learning with missing-not-at-random data wsdm / kdd classic 搜广推与生成式推荐 跨界移植法 foundational causal recsys">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#42</td>
+            <td>
+                <a class="paper-title-zh" href="reports/42_Unbiased_Recommender_Learning_with_Missing-Not-At-Random_Dat.html">非随机缺失数据下的因果无偏推荐学习：逆倾向加权与去偏典范</a>
+                <div class="paper-title-en">Unbiased Recommender Learning with Missing-Not-At-Random Data</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#dc2626; margin-right:6px;"></span>
+                    <strong style="color:#334155;">搜广推与生成式推荐</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">跨界移植法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">WSDM / KDD Classic</span></td>
+            <td><span class="badge badge-honor">Foundational Causal RecSys</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 算力 或 CPU (纯数学统计矩阵优化，单卡几分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/42_Unbiased_Recommender_Learning_with_Missing-Not-At-Random_Dat.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/1910.14440.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="教科书就是你所需的一切：高质量合成数据造就代码小巨炮 textbooks are all you need (phi-1) neurips 2023 数据质量、小模型极限与架构巧思 拆台法 notable paper / milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#43</td>
+            <td>
+                <a class="paper-title-zh" href="reports/43_Textbooks_Are_All_You_Need_(Phi-1).html">教科书就是你所需的一切：高质量合成数据造就代码小巨炮</a>
+                <div class="paper-title-en">Textbooks Are All You Need (Phi-1)</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2023</span></td>
+            <td><span class="badge badge-honor">Notable Paper / Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (可以在单卡上微调或做数据蒸馏实验)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/43_Textbooks_Are_All_You_Need_(Phi-1).html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2306.11644.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="教科书就是你所需的一切二代：纯合成数据驱动的小模型常识推理极限 textbooks are all you need ii: phi-1.5 technical report microsoft research 2023 数据质量、小模型极限与架构巧思 奥卡姆剃刀法 landmark slm report">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#44</td>
+            <td>
+                <a class="paper-title-zh" href="reports/44_Textbooks_Are_All_You_Need_II__phi-1.5_technical_report.html">教科书就是你所需的一切二代：纯合成数据驱动的小模型常识推理极限</a>
+                <div class="paper-title-en">Textbooks Are All You Need II: phi-1.5 technical report</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Microsoft Research 2023</span></td>
+            <td><span class="badge badge-honor">Landmark SLM Report</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (评测与微调验证，单卡流畅运行)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/44_Textbooks_Are_All_You_Need_II__phi-1.5_technical_report.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2309.05463.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="tinyllama：开源 1.1b 极致过训练小型语言模型白鼠基准 tinyllama: an open-source small language model github 10k+ stars / arxiv 2024 数据质量、小模型极限与架构巧思 约束倒逼法 open source milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#45</td>
+            <td>
+                <a class="paper-title-zh" href="reports/45_TinyLlama__An_Open-Source_Small_Language_Model.html">TinyLlama：开源 1.1B 极致过训练小型语言模型白鼠基准</a>
+                <div class="paper-title-en">TinyLlama: An Open-Source Small Language Model</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">约束倒逼法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">GitHub 10k+ Stars / arXiv 2024</span></td>
+            <td><span class="badge badge-honor">Open Source Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (单卡加载 1.1B 模型，微调与实验极其轻快)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/45_TinyLlama__An_Open-Source_Small_Language_Model.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2401.02385.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="smollm：极致迅速且极具能力的微型语言模型家族与三阶数据课程 smollm: blazing fast and remarkably capable small models hugging face 2024 数据质量、小模型极限与架构巧思 奥卡姆剃刀法 top trending small model">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#46</td>
+            <td>
+                <a class="paper-title-zh" href="reports/46_SmolLM__Blazing_Fast_and_Remarkably_Capable_Small_Models.html">SmolLM：极致迅速且极具能力的微型语言模型家族与三阶数据课程</a>
+                <div class="paper-title-en">SmolLM: Blazing Fast and Remarkably Capable Small Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Hugging Face 2024</span></td>
+            <td><span class="badge badge-honor">Top Trending Small Model</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (涵盖 135M, 360M, 1.7B 多种尺度，单卡瞬时完成实验)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/46_SmolLM__Blazing_Fast_and_Remarkably_Capable_Small_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2502.02737.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="视觉 transformer 需要寄存器：用 4 个假 token 消除高范数伪影 vision transformers need registers iclr 2024 数据质量、小模型极限与架构巧思 显微镜法 outstanding paper">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#47</td>
+            <td>
+                <a class="paper-title-zh" href="reports/47_Vision_Transformers_Need_Registers.html">视觉 Transformer 需要寄存器：用 4 个假 Token 消除高范数伪影</a>
+                <div class="paper-title-en">Vision Transformers Need Registers</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">显微镜法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Outstanding Paper</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (小规模微调或加载预训练 ViT 几十分钟搞定)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/47_Vision_Transformers_Need_Registers.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2309.16588.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="以劣版自身为负向锚点引导扩散模型：免重训大幅提升生成画质 guiding a diffusion model with a bad version of itself neurips 2024 数据质量、小模型极限与架构巧思 拆台法 runner-up">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#48</td>
+            <td>
+                <a class="paper-title-zh" href="reports/48_Guiding_a_Diffusion_Model_with_a_Bad_Version_of_Itself.html">以劣版自身为负向锚点引导扩散模型：免重训大幅提升生成画质</a>
+                <div class="paper-title-en">Guiding a Diffusion Model with a Bad Version of Itself</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">NeurIPS 2024</span></td>
+            <td><span class="badge badge-honor">Runner-Up</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (采样推理生成图片，单卡立即可行)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/48_Guiding_a_Diffusion_Model_with_a_Bad_Version_of_Itself.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2406.02507.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="超越 wl 测试：图神经网络表达能力的定量拓扑保持框架 beyond weisfeiler-lehman: a quantitative framework for gnn expressiveness iclr 2024 数据质量、小模型极限与架构巧思 拆台法 honorable mention">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#49</td>
+            <td>
+                <a class="paper-title-zh" href="reports/49_Beyond_Weisfeiler-Lehman__A_Quantitative_Framework_for_GNN_E.html">超越 WL 测试：图神经网络表达能力的定量拓扑保持框架</a>
+                <div class="paper-title-en">Beyond Weisfeiler-Lehman: A Quantitative Framework for GNN Expressiveness</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">拆台法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Honorable Mention</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">0 算力 或 CPU (小图同构理论测试基准，秒级运行)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/49_Beyond_Weisfeiler-Lehman__A_Quantitative_Framework_for_GNN_E.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2401.08514.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+        <tr data-track="数据质量、小模型极限与架构巧思" data-search="bitnet：1-bit 大语言模型演进，将浮点矩阵乘法彻底降维为纯整数加法 bitnet: scaling 1-bit transformers for large language models microsoft 2023 / iclr 2024 数据质量、小模型极限与架构巧思 奥卡姆剃刀法 notable milestone">
+            <td style="font-weight:800; color:#64748b; font-size:1rem;">#50</td>
+            <td>
+                <a class="paper-title-zh" href="reports/50_BitNet__Scaling_1-bit_Transformers_for_Large_Language_Models.html">BitNet：1-bit 大语言模型演进，将浮点矩阵乘法彻底降维为纯整数加法</a>
+                <div class="paper-title-en">BitNet: Scaling 1-bit Transformers for Large Language Models</div>
+                <div style="margin-top:6px; font-size:0.83rem; color:#64748b;">
+                    <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#0891b2; margin-right:6px;"></span>
+                    <strong style="color:#334155;">数据质量、小模型极限与架构巧思</strong> · 灵感范式：<span style="color:#2563eb; font-weight:700;">奥卡姆剃刀法</span>
+                </div>
+            </td>
+            <td><span class="badge badge-venue">Microsoft 2023 / ICLR 2024</span></td>
+            <td><span class="badge badge-honor">Notable Milestone</span></td>
+            <td style="font-size:0.84rem; color:#475569; line-height:1.4;">1x 4090 (在小型 1-bit Transformer 上进行极速整数加法推理验证)</td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <a class="btn-action btn-report" href="reports/50_BitNet__Scaling_1-bit_Transformers_for_Large_Language_Models.html">精读详解</a>
+                    <a class="btn-action btn-pdf" href="https://arxiv.org/pdf/2310.11453.pdf" target="_blank">PDF 原文</a>
+                </div>
+            </td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentTrack = 'all';
+
+        function filterTrack(track) {
+            currentTrack = track;
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            applyFilters();
+        }
+
+        function filterSearch() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#papersTable tr');
+            
+            rows.forEach(row => {
+                const track = row.getAttribute('data-track');
+                const searchData = row.getAttribute('data-search');
+                
+                const matchTrack = (currentTrack === 'all' || track === currentTrack);
+                const matchSearch = searchData.includes(searchVal);
+                
+                if (matchTrack && matchSearch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
