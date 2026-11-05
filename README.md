@@ -1,16 +1,24 @@
 # 🎓 人工智能顶会低算力高质量精选论文自学库 (62篇精读版)
 
-> **面向消费级显卡（RTX 4090 24GB）深度定制 · 覆盖 ICLR, ICML, NeurIPS, ACL, UIST, RecSys, KDD 最佳论文与顶级口头报告**
+> **面向消费级显卡（RTX 4090 24GB）深度定制 · 覆盖 ICLR 2025, NeurIPS 2024/2025, ICML, ACL 2024/2025 顶会前沿突破**
 
 本项目收录了近几年人工智能与大模型领域最具**“科研品味”**的 62 篇顶会获奖与高分论文，专为**算力受限（只有一张或几张消费级显卡）**的学者、研究生及算法工程师设计。每篇论文均配有独立深度解析报告，涵盖痛点直觉、算法拆解、4090 复现指引、创新切入点及大厂面试真题。
 
 ---
 
-## 🌟 核心特色
+## 🌟 核心特色与赛道划分
 
 - **100% 低算力/零算力可行**：所有论文均可在单张 RTX 4090 或 CPU / 免费 API 上完成核心实验与原型验证，拒绝万卡军备竞赛。
 - **7 大黄金前沿赛道**：
-  1. 🤖 **智能体与自主决策 (AI Agents)** (Toolformer、ReAct、Reflexion、SWE-bench、OSWorld、AppWorld、Toolkenizer、AgentVerse、Agent-FLAN、WebArena、Generative Agents 斯坦福小镇、AutoAct)
+  1. 🤖 **智能体与自主决策 (AI Agents - 2024下半年~2025/2026 前沿新范式)**：
+     - 彻底超越 2022-2023 早期粗糙的 Prompt 包装（如已成常识的 ReAct、Reflexion），直击当前顶会核心科研前沿：
+     - **推理期搜索与扩展**：*Agent Q* (MCTS + 节点级 DPO), *Scaling Test-time Compute for Agents*, *AgentTTS* (自适应算力调度)
+     - **过程奖励与步进验证**：*ToolPRMBench / Tool-PRM* (细粒度参数校验与中间剪枝)
+     - **人机工效与接口革命**：*SWE-agent* (Agent-Computer Interface, ACI 范式)
+     - **脑启发图谱长程记忆**：*HippoRAG* (海马体索引与个性化 PageRank)
+     - **端侧超轻量视觉动作基座**：*ShowUI* (2B 参数 VLA，UI 视觉 Token 剪枝), *OS-Atlas* (千万级多平台动作底座)
+     - **环境交互强化学习与策略演化**：*AgentGym* (AgentEvol 多轮自进化), *Agent-Pro* (策略级信念自更新)
+     - **安全对抗与动态评测**：*InjecAgent* (间接提示词注入攻防), *Agent-as-a-Judge* (沙盒探针动态裁判)
   2. ⚡ **推理加速与显存优化** (KV Cache 压缩、投机采样、FlashAttention、AWQ 量化、H2O、Medusa)
   3. 🔬 **机制可解释性与表示工程** (表示工程 RepE、归纳头回路、真理几何轴、模型外科手术 ROME/MEMIT)
   4. 🎯 **轻量微调、对齐与损失设计** (DPO、SimPO、QLoRA、ORPO、KTO、对比解码)
