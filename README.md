@@ -45,3 +45,15 @@
 
 - **GitHub Pages 在线访问地址**：[https://1xiaosongshu.github.io/paper-study/](https://1xiaosongshu.github.io/paper-study/)
 - 支持手机、平板与 PC 自适应浏览，随时随地查阅前沿论文与面试复习。
+
+---
+
+## 📚 2026 顶会 A 类论文 · 1362 篇全量精读复核（新增子站）
+
+在原有 62 篇精读版之外，新增 **2026 年四大顶会 + ACL 全部 A 类论文**的逐篇全文精读与算力复核：
+
+- **入口（在线）**：[https://1xiaosongshu.github.io/paper-study/conf2026/](https://1xiaosongshu.github.io/paper-study/conf2026/)
+- 覆盖 ICLR / ICML / NeurIPS / CVPR / ACL 2026 共 **1362 篇**，每篇含五节结构：核心 idea / 动机与思考方式复盘 / 我们能学到什么 / 一张 RTX 4090（24GB）落地设想 / 复核结论。
+- 复核结论分布：A 维持 940 · A·单卡边界 52 · B-大算力 228 · B-闭源API 68 · B-交叉学科 49 · B-人类专家 25。
+- 子站文件：`conf2026/index.html`（可筛选/搜索的离线汇总页）、`conf2026/index.csv`（索引表）、`conf2026/report.md`（汇总报告）。
+- 本地完整笔记（1362 份 md）：见工作区项目 `AI顶会论文精选_2025-2026/notes/structured/`。

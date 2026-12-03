@@ -1,0 +1,930 @@
+# 2026 年 A 类论文精读思考汇总报告
+
+- 范围：ICLR / ICML / NeurIPS / CVPR / ACL 2026 中「可做性=A」的论文，共 **1362** 篇，全文精读。
+- 每篇产出：`notes/structured/<id>.md`（YAML frontmatter + 五节：核心 idea / 动机与思考方式复盘 / 我们能学到什么 / 一张 RTX 4090 落地设想 / 复核结论）。
+- 在线浏览：`notes/思考汇总_2026.html`（离线单文件，支持按会议/方向/复核结论筛选与搜索）。
+
+## 一、复核结论总览
+
+> 算力口径：**一张 RTX 4090（24GB）**。「A维持·单卡边界」指官方满配超出单卡舒适区、但核心机制可降配验证。
+
+| 结论 | 篇数 | 占比 |
+|---|---|---|
+| A维持（单卡充裕） | 940 | 68.9% |
+| A维持·单卡边界（需降配） | 52 | 3.8% |
+| B-大算力 | 228 | 16.7% |
+| B-闭源API | 68 | 5.0% |
+| B-交叉学科 | 49 | 3.6% |
+| B-人类专家 | 25 | 1.8% |
+| **合计** | **1362** | 100% |
+
+其中降级为 B 类的共 **370** 篇（27.2%），已在 `index.csv` 标注（「2026精读复核」列）；另有 **52 篇单卡边界**标为 `A维持·单卡边界`。
+
+## 二、按会议分布
+
+| 会议 | A维持 | 单卡边界 | B-大算力 | B-闭源API | B-交叉学科 | B-人类专家 | 合计 |
+|---|---|---|---|---|---|---|---|
+| ICLR | 94 | 9 | 28 | 7 | 1 | 2 | 141 |
+| ICML | 318 | 13 | 57 | 20 | 16 | 7 | 431 |
+| NeurIPS | 126 | 10 | 37 | 6 | 7 | 2 | 188 |
+| CVPR | 392 | 19 | 102 | 33 | 25 | 13 | 584 |
+| ACL | 10 | 1 | 4 | 2 | 0 | 1 | 18 |
+
+## 三、B 类降级清单（按原因）
+
+### B-大算力（228 篇）
+
+- **ACL Outstanding Papers** ｜ GeoRA: Geometry-Aware Low-Rank Adaptation for RLVR
+  - 理由：主实验在「1 node × 8 张 80GB GPU」上跑 Qwen3-8B/Llama-3.1-8B 的 GRPO RLVR，编码任务更用到「2 nodes × 8 GPUs」训练 Qwen3-32B；虽然方法是 PEFT（rank=16、可训参数仅 0.04B），但 RL rollout + 4096 token 生成长度 + 32B 模型规模远超单张甚至一张 4090 的可承受范围；无闭源 API 与核心人工标注。
+- **ACL Outstanding Papers** ｜ Hierarchical Acoustic-Semantic Modeling: Modality Separation and Semantic Coherence for Full-Duplex SLMs
+  - 理由：实验在 8 张 NVIDIA H20 GPU 上全参训练约 10B 参数的全双工模型 1 个 epoch、约 16 小时；推理侧还依赖多卡 DAG-PP 才能保持实时性。无闭源 API（评测基准 FullDuplexBench 1.5 含 GPT-4o 判定，属次要信号），无核心人工标注/专家评估，不属于交叉学科专用设备。故主判定条件取「远超单张 4090 的大算力训练」。
+- **ACL Outstanding Papers** ｜ Maximizing Local Entropy Where It Matters: Prefix-Aware Localized LLM Unlearning
+  - 理由：全部实验在「8 张 NVIDIA A800 GPU 的单节点」上对 Llama-2-7B / Llama-3.1-8B 做 10 epochs 的梯度式遗忘训练（paged AdamW、batch 32，属全参数更新），远超一张 4090 的预算；敏感 span 识别可选 DistilBERT 或 GPT-4 并有人工核验（准确率 >98%），但非核心人工标注依赖。无交叉学科专门设备。
+- **ACL Outstanding Papers** ｜ Rethinking Entropy Interventions in RLVR: An Entropy Change Perspective
+  - 理由：全部主实验在 NVIDIA H20 GPU 集群上完成；对 Qwen2.5-Math-7B/14B、Llama-3.2-3B、Qwen2.5-Coder-3B/7B/14B、Mistral-7B 做全参数 GRPO/RLOO/OPO 强化学习后训练（非 LoRA），每步 512 query × 8 rollouts、输出最长 3072 token、最多 200 步——全参 RLVR 7B/14B 远超一张 RTX 4090 承载上限，命中「≥7B 全参微调 / 集群」条件。（次要素材：代码编辑任务使用了腾讯内部 5 万条 in-house 基准，非核心数学推理结论所必需。）
+- **CVPR Highlight** ｜ Scal3R: Scalable Test-Time Training for Large-Scale 3D Reconstruction
+  - 理由：命中②集群——论文明确在 32 张 A800 GPU 上训练 60k iterations、约 3 天，联合训练 GCM 模块与 VGGT 骨干，覆盖 18 个数据集；端到端大规模训练远超一张 4090 预算。推理侧论文自证单张 RTX 4090 可跑（约 10.3GB / 2.53 FPS @758 帧），故方法可降阶验证，但完整复现需集群
+- **CVPR Highlight** ｜ OmniVGGT: Omni-Modality Driven Visual Geometry Grounded Transformer
+  - 理由：命中②集群——论文明确在 32 张 NVIDIA A100 GPU 上端到端训练 10 天，覆盖 19 个数据集、VGGT 级 24 层骨干；远超一张 4090 预算。推理侧轻量（约 0.2s、仅 +26.8M 参数），故落地设想走「冻结基座只训 GeoAdapter」的降阶路线
+- **CVPR Highlight** ｜ Point4Cast: Streaming Dynamic Scene Reconstruction and Forecasting
+  - 理由：命中②集群——论文明确「mini-batches distributed across eight NVIDIA A100 (80GB) GPUs」，8×A100(80GB) 远超一张 4090 预算；虽为开放权重基座上的微调、数据规模克制（非从零预训练），但明确的多卡集群训练构成直接证据。方法可用 4090 冻结基座降阶验证
+- **CVPR Highlight** ｜ SLARM: Streaming and Language-Aligned Reconstruction Model for Dynamic Scenes
+  - 理由：论文明确报告在 64 块华为昇腾 910B NPU 上训练 4 天、batch 64、共 200k 迭代（另加 3k 轮分类微调），属于典型集群级训练规模，远超一张 RTX 4090 预算；虽使用 Waymo Open Dataset 公开数据与 LSeg/DepthAnythingV2 等开源权重，无闭源 API 与人工标注依赖，但完整复现需原尺度算力
+- **CVPR Highlight** ｜ RnG: A Unified Transformer for Complete 3D Modeling from Partial Observations
+  - 理由：论文在 8 张 NVIDIA A800 GPU 上联合训练 RGB、point map、camera pose 三个头共 40K 步（总 batch 96、bf16+梯度检查点），属多卡集群级训练，按 8×A800 折算远超一张 RTX 4090 的吞吐/显存预算；模型虽以公开 VGGT 权重初始化、数据为 Objaverse/GSO 公开资产且评测为自动指标，但完整复现仍需原尺度算力
+- **CVPR Highlight** ｜ tttLRM: Test-Time Training for Long Context and Autoregressive 3D Reconstruction
+  - 理由：命中②远超单张4090算力——24 个 LaCT 块（hidden 768）的大重建模型在 Objaverse 730K 物体 + DL3DV-10K 场景视频上做大规模预训练，并从 TTT-LVSM 预训练权重初始化，训练依赖跨卡序列并行（DDP/FSDP 级），属集群级投入；推理侧虽单张 A100 数秒可出结果，但复现训练流水线非一张 4090 可及。无闭源 API、无人类专家评估、非交叉学科
+- **CVPR Highlight** ｜ HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives
+  - 理由：命中②远超单张4090算力——基座为 Wan2.2 14B DiT，在 128 张 NVIDIA H800 GPU 上以 FSDP + Context Parallelism 训练 10k 步，400K 多镜头样本（5s/15s/60s、最多 13 镜头），属典型集群级投入；次要命中①③：数据标注与基准提示词依赖 Gemini 2.5 Flash/Pro 闭源 API，最终结论还包含人工评测（人类评估者压倒性偏好 HoloCine）。非交叉学科
+- **CVPR Highlight** ｜ Talk2Move: Reinforcement Learning for Text-Instructed Object-Level Geometric Transformation in Scenes
+  - 理由：命中②远超单张4090算力——GRPO 强化学习在 16 张 H200 GPU 上训练，每个子任务约 160 GPU 小时，骨干为 Qwen-Image-Edit 级扩散编辑模型，属集群级投入；次要命中①③：SFT 冷启动的目标图由 API 版视频生成模型（Seedream 系）合成，主表 Human Win Rate 依赖 15 名 3 年以上多模态生成经验的专家用户研究。数据量本身很小（3,200 输入样本），无交叉学科依赖
+- **CVPR Highlight** ｜ Premier: Personalized Preference Modulation with Learnable User Embedding in Text-to-Image Generation
+  - 理由：命中②远超单张4090算力——在 FLUX.1-dev（12B）上训练偏好适配器 + 用户嵌入，第一阶段 4,000 epoch、batch 16，使用 8 张 NVIDIA A800 GPU，属集群级投入；次要命中③：主结论包含 40 名人类专家的 A/B 用户研究（Figure 4）；此外训练所用 PrefBench 数据集来自一篇匿名在审工作，公开可得性存疑。模型为开源权重，无闭源 API，非交叉学科
+- **CVPR Highlight** ｜ Transition Models: Rethinking the Generative Learning Objective
+  - 理由：命中②远超单张4090算力——865M 参数 T2I 模型在 33M 公开图文数据上使用 16 张 NVIDIA A100 GPU 训练约 30 天，属典型大规模预训练/集群投入；非闭源 API（GPT-4o 仅作为 Table 3 对比基线出现）、无人类专家评估、非交叉学科。代码已开源（github.com/WZDTHU/TiM），但复现其训练超出一张 4090
+- **CVPR Highlight** ｜ DreamShot: Personalized Storyboard Synthesis with Video Diffusion Prior
+  - 理由：基座为 Wan2.1-14B 视频扩散 DiT，LoRA 微调在 8×A800 GPU 上训练约 48 小时，属集群级算力；数据管线还依赖 Seedance 等闭源视频生成工具与 VLM 标注，非单张 4090 可复现
+- **CVPR Highlight** ｜ FoleyDirector: Directing Temporal Controllable Video-to-Audio Generation via Fine-Grained Temporal Scripts
+  - 理由：基于 MMAudio_medium 做全模型训练，120 万迭代、batch 16，在 8 张 40GB A800 上训练约 3 天，属集群级算力；评测环节另含人工标注的 DirectorBench 与 30 人用户研究（辅助命中条件③），非一张 4090 可完整复现
+- **CVPR Highlight** ｜ DreamOmni2: Multimodal Instruction-based Generation and Editing
+  - 理由：在 FLUX Kontext（约 12B 级）上训练编辑/生成两套 LoRA 共消耗约 384 A100 小时，另加 Qwen2.5-VL 7B 全参微调约 10 A100 小时，属集群级算力；主实验的成功率评测还默认调用 Gemini 2.5 / Doubao 1.6 闭源 API（辅助命中条件①）与专业工程师人工评审，非一张 4090 可完整复现
+- **CVPR Highlight** ｜ GaussianVision: Vision-Language Alignment from Compressed Image Representations using 2D Gaussian Splatting
+  - 理由：CLIP ViT-B/16（38M）在 12.8M DataComp 数据对上从零训练 32 epochs，使用 Stanford Marlowe 集群单节点 8×H100，属大规模预训练；另含 LLaVA-Vicuna-7B 微调。算法组件（CUDA 加速、GS stem、两阶段蒸馏）可降阶复现，但论文主结果需集群算力
+- **CVPR Highlight** ｜ Uncertainty-guided Compositional Alignment with Part-to-Whole Semantic Representativeness in Hyperbolic Vision-Language Models
+  - 理由：在 GRIT（2050 万 grounded 图文对、3590 万 part 级标注）上以 batch 768、50 万迭代训练双塔 VLM，等价于 CLIP 级大规模对比预训练（约 3.84 亿样本遍数），远超一张 4090 预算；评测全部为公开基准无闭源依赖、无人类评估，故非①③
+- **CVPR Highlight** ｜ EMO-R3: Reflective Reinforcement Learning for Emotional Reasoning in Multimodal Large Language Models
+  - 理由：在 Qwen2.5-VL-3B 上做 GRPO 全参 RL 后训练，需同时维护 policy/reference/rollout 多份模型与多轮采样，实验明确使用 8×NVIDIA H20（96GB/卡）集群，远超一张 RTX 4090 预算（标准②集群）
+- **CVPR Highlight** ｜ TokenGS: Decoupling 3D Gaussian Prediction from Pixels with Learnable Tokens
+  - 理由：命中②远超单张4090算力——大规模前馈 3DGS 基础模型（C=1024、6 层编码器+24 层解码器，每 token 解 64 个高斯），在 RealEstate10K/DL3DV 上以 batch 64 训练 150K 迭代、并 10K 迭代微调，明确使用 8 张 NVIDIA A100 GPU，属集群级大规模预训练投入；无闭源 API、无人类专家评估、非交叉学科专门设备
+- **CVPR Highlight** ｜ GeoRelight: Learning Joint Geometrical Reconstruction and Relighting with Flexible Multi-Modal Diffusion Transformers
+  - 理由：核心是 7B 参数 Multi-Modal DiT（从 DiffusionRenderer-Cosmos-7B 初始化），两阶段共 40k 步、batch 128 @832×1280，论文明确报告总计约 5 天 × 64 张 A100；命中复核条件②（≥7B 大模型训练 + 64 卡集群），远超一张 RTX 4090 预算。数据为自研合成 + light stage + in-the-wild 公开数据，无闭源 API 依赖、无核心人工标注；iNOD 表示与联合生成框架本身仍具很高学习价值
+- **CVPR Highlight** ｜ Residual Diffusion Bridge Model for Image Restoration
+  - 理由：论文明确报告训练在 8 张 NVIDIA A800 GPU 上持续 128 小时、500k 迭代（外加 T/S/B/L 四个尺寸变体与大量消融），合计约 1024 A800·小时的多卡集群级训练规模，远超一张 RTX 4090 可承载的预算；命中复核条件②（集群）。数据为公开复原基准（Rain13K/LOL/CSD/ITS v2/GoPro 等），U-Net 骨架与损失均自研、代码开源（github.com/MiliLab/RDBM），无闭源 API、无人工标注/专家评估、非交叉学科设备
+- **CVPR Highlight** ｜ WildRayZer: Self-supervised Large View Synthesis in Dynamic Environments
+  - 理由：论文明确「4×H100 compute budget」，28 层 Transformer、768 scene tokens、batch 64、10 万步训练，并动用 Anvil 超算/Delta 等集群资源做数据筛选；同时自建 15K 序列的动态数据集（DPVO/MegaSAM/SAM2/EgoBlur 全套挖掘管线）。虽为自监督、无闭源 API 与人类专家评估，但训练算力显著超出一张 4090 的合理预算，故判 B-大算力
+- **CVPR Highlight** ｜ MeteorPred: A Meteorological Multimodal Large Model and Dataset for Severe Weather Event Prediction
+  - 理由：训练使用 8×A800(40GB) 集群，对 Qwen2.5-VL-7B / LLaVA-NeXT-Video-7B / Video-LLaVA-7B / InternVL3-8B 四个基座做多阶段 LoRA+插件微调并跑大量消融，远超一张 4090 预算；同时 NSW 评测用 GPT-4o 按气象专家商定的 rubric 打分（闭源 API + 专家评估边缘命中），数据为 ERA5 再分析+CMA 预警这类气象专门数据（交叉学科边缘命中），主因仍为集群算力
+- **CVPR Highlight** ｜ TUNA: Taming Unified Visual Representations for Native Unified Multimodal Models
+  - 理由：原生统一多模态大模型的端到端预训练：177M 图像对 + 10M 视频对 + 13M 指令数据的三阶段训练，LLM decoder 为 Qwen2.5-1.5B/7B，含 flow matching 头联合训练，并对比 Show-o2、BAGEL、Mogao 等多组基线，属大规模预训练范畴，远超一张 4090 预算；无闭源 API 依赖、无人类专家评估
+- **CVPR Highlight** ｜ EgoAVU: Egocentric Audio-Visual Understanding
+  - 理由：模型侧在 64×H100 GPU 上对 Qwen2.5-Omni-7B 做 5 epoch 全参微调（另有 LoRA 组），远超一张 4090 预算；数据引擎全部使用开源模型，评测用开源 Qwen3-235B 做 judge、Bench 经人工核验（属评测集构建而非方法核心依赖），主因判 B-大算力
+- **CVPR Highlight** ｜ SAMTok: Representing Any Mask with Two Words
+  - 理由：掩码Tokenizer在2.09亿枚掩码上训练，MLLM侧对Qwen2.5VL-7B做5M样本全参SFT并叠加GRPO强化学习（≥7B全参微调+集群级训练量），冷启动CoT数据由Qwen3-VL-235B生成；远超单张4090预算，故由🟡上调为B-大算力
+- **CVPR Highlight** ｜ GenHOI: Towards Object-Consistent Hand–Object Interaction with Temporally Balanced and Spatially Selective Object Injection
+  - 理由：以Wan-14B-I2V（16.5B参数）为基座做19,000视频的自监督重建训练，使用16×H100训练3天（集群级算力），远超两张4090预算；另含30人用户研究作为跨重演评测手段，故定为B-大算力
+- **CVPR Highlight** ｜ VideoCoF: Unified Video Editing with Temporal Reasoner
+  - 理由：在WAN-14B视频扩散transformer上做50k三元组微调，使用16×H100训练8k迭代（集群级算力）；数据管线还调用GPT-4o生成创作prompt并用作主基准的MLLM-as-Judge（闭源API），两项叠加，按②③中更重的②定为B-大算力
+- **CVPR Highlight** ｜ Temporal Equilibrium MeanFlow: Bridging the Scale Gap for One-Step Generation
+  - 理由：命中②远超单张4090算力——主结果为 ImageNet 256×256 上从零训练 DiT-XL（675M、28 层）240+60 epoch（约 3.7 亿样本遍数），对照的 MeanFlow-XL 基线同为 240 epoch；虽消融主干用 DiT-B/4（131M、400K iter）且全模型无需预训练/蒸馏，但完整复现 FID 2.62 的 SOTA 属集群级投入，非一张 4090 可及。评测全部为 FID 自动指标，无闭源 API、无人类评估、非交叉学科
+- **CVPR Highlight** ｜ Improved Mean Flows: On the Challenges of Fastforward Generative Models
+  - 理由：命中②远超单张4090算力——iMF-XL/2（610M、48 层）在 ImageNet 256×256 上从零训练 240 epoch 取得 1-NFE FID 1.72，对照 MF-XL/2（676M）亦为同规模从零训练；虽消融主干 iMF-B/2 仅 89M 且无需蒸馏/预训练对齐，但论文主结论建立在 XL 级从零训练上，远超一张 4090。评测全部为 FID/IS 自动指标，无闭源 API、无人类评估、非交叉学科
+- **CVPR Highlight** ｜ STARFlow-V: End-to-End Video Generative Modeling with Autoregressive Normalizing Flows
+  - 理由：命中②远超单张4090算力——7B 参数视频归一化流模型，训练数据为 70M 文本-视频对（Panda 高质量子集 + 苹果自有 stock 视频库，9:1 混合原始/合成 caption）另加 4 亿图文对联合训练，并在 Señorita 指令编辑数据集上微调；论文自承推理在消费级 GPU 上远非实时（5s 480p、3B 模型单序列即超 30 分钟），训练为典型大厂集群投入。Gen-3/Veo3 仅作 VBench 榜单基线出现，无闭源 API 依赖；评测为 VBench/PSNR/SSIM/rFID 自动指标，无人类评估、非交叉学科。代码开源（github.com/apple/ml-starflow）
+- **CVPR Highlight** ｜ LinVideo: A Post-Training Framework towards O(n) Attention in Efficient Video Generation
+  - 理由：命中②集群——明确在 8×H100（Wan 1.3B）与 32×H100（Wan 14B）上后训练 3K 步、4 步蒸馏再加 2K 步，延迟在单张 H100 上测；虽为 data-free 后训练、无需数据集且 1.3B 分支可在一张 4090 降步数降阶复现，但论文报告的多卡集群训练构成直接证据（同 Point4Cast 判例）。评测为 VBench/VBench-2.0 自动指标，无闭源 API、无人类评估、非交叉学科
+- **CVPR Highlight** ｜ EffectErase: Joint Video Object Removal and Insertion for High-Quality Effect Erasing
+  - 理由：方法基于 Wan 2.1 视频生成大模型做 LoRA（rank 256）微调，120K iterations、batch 8、8×H100 GPU 集群训练；此外 VOR 数据集的 60K 视频对依赖 SAM2 分割 + 人工逐帧清理精炼、293 个实景场景双机位摄录，评测还含 20 人用户研究与 Qwen-VL 打分，属集群算力 + 人工标注双重依赖
+- **CVPR Highlight** ｜ Bidirectional Normalizing Flow: From Data to Noise and Back
+  - 理由：实验为 ImageNet 256×256 类条件生成，最终模型训练 350 epochs，改进 TARFlow 基线最高训练至 960 epochs、模型规模覆盖 120M–690M（B/2–XL/2），属集群级生成模型训练；评测在 8×v4 TPU 核上测速。虽核心模型仅 133M 且推理极快（GPU 2.15ms+VAE），完整复现其训练链路远超一张 RTX 4090 的预算；数据（ImageNet）与 VAE tokenizer 均公开，无闭源 API/人工标注/交叉学科依赖
+- **CVPR Highlight** ｜ InstantViR: Real-Time Video Inverse Problem Solver with Distilled Diffusion Prior
+  - 理由：命中②远超单张4090算力——论文明确「Training takes two weeks on 8 NVIDIA A100」，8 卡集群训练两周属典型集群级投入，非一张 RTX 4090 可复现其原始训练；蒸馏对象为 Wan2.1-1.3B 开源权重、数据为公开 Open-Sora-v1.1 无文本标签、评测全为 FVD/PSNR/SSIM/LPIPS/FPS 自动指标，无闭源 API、无人类专家评估、非交叉学科；可用冻结教师 + 降分辨率的小规模蒸馏做降阶验证
+- **CVPR Highlight** ｜ SpatialScore: Towards Comprehensive Evaluation for Spatial Intelligence
+  - 理由：命中②远超单张4090算力——论文明确「All experiments are conducted on 8× Nvidia A100 GPUs with float16 precision」，被测 40 个模型中含 Qwen3-VL-235B-A22B、InternVL2.5-78B 等超大模型，仅 fp16 权重即远超一张 4090 的 48GB 显存，完整榜单复现属集群级投入；辅助命中①：GPT-5 / Gemini-3-Pro / Claude-4.5-Sonnet 四个闭源模型入榜且最高分（60.12）由 Gemini-3-Pro 取得，数据构造的问题改写与干扰项还使用 DeepSeek-v3（一次性产物随数据发布）。基准 5K 样本的人工核验属数据集级标注（与 ScanRefer 同类惯例），不作降级主因。核心资产（SpatialScore 数据、SpatialCorpus 331K 语料、12 个开源工具的 SpatialAgent、Qwen3-VL-4B/8B SFT）可在 4090 降规模复现
+- **CVPR Highlight** ｜ Physical Object Understanding with a Physically Controllable World Model
+  - 理由：命中②——模型为 7B 参数 GPT Transformer，在 300 万段真实世界 RGB 视频（约 1.4 万亿 token）上以 batch 512 训练 1.5M 步，属典型大规模预训练；致谢 Google TPU Research Cloud 与 Stanford 超算支持。数据与评测均为公开基准（SpelkeBench/DragAMove/3DEditBench）与自动指标，无闭源 API、无核心人工标注、非交叉学科专门设备；其探针式应用可降阶验证
+- **CVPR Highlight** ｜ V^2-SAM: Marrying SAM2 with Multi-Prompt Experts for Cross-View Object Correspondence
+  - 理由：命中②——论文明确「All experiments were completed on eight NVIDIA H-series GPUs」（每卡 batch 16），SAM2-Hiera-Large 与 DINOv3 ViT-L/16 双冻结大骨干的三专家训练属典型多卡集群级训练规模，超出一张 RTX 4090 的稳妥预算；数据为公开基准（Ego-Exo4D/DAVIS-2017/HANDAL-X），评测自动指标，无闭源 API、无人类专家评估、非交叉学科专门设备；算法可走「冻结全部骨干、只训 VPMatcher」的降阶路线验证
+- **CVPR Highlight** ｜ SigLino: Efficient Multi-Teacher Distillation for Agglomerative Vision Foundation Models
+  - 理由：多教师蒸馏视觉基础模型，学生为 ViT-L 规模 MoE（0.3B 激活/0.6B 总参），在 230B image tokens 上训练；原文明确使用 4 节点×8 张 A100 GPU、两阶段共约 140k 步——典型集群级训练，远超一张 RTX 4090 预算
+- **CVPR Highlight** ｜ BiMotion: B-spline Motion for Text-guided Dynamic 3D Character Generation
+  - 理由：命中②远超单张 4090 算力——VAE（8 层交叉注意力+8 层自注意力）与 12 层 DiT 流匹配速度网络均在 8 张 NVIDIA L40 GPU 上训练 7 天（合计约 1344 L40·小时），属集群级投入；辅助命中①：自建 BIMO 数据集中 Objaverse 部分的文本描述由闭源 GPT-5 多模态管线生成（DeformingThings4D 部分为人工标注）；辅助命中③：主表含 20 人 5 分制用户研究（TA/MP/ME）。数据源本身为公开数据集（DeformingThings4D/ObjaverseV1/XL）
+- **CVPR Highlight** ｜ OmniDocLayout: Towards Diverse Document Layout Generation via Coarse-to-Fine LLM Learning
+  - 理由：命中②集群级训练——Stage 1 粗粒度学习在约 9M 样本上对 Qwen2.5-0.5B-Instruct 全参训练 1 epoch，论文自陈使用 40 张 NVIDIA A100、batch 16/卡、约 20 小时；Stage 2 细粒度适配另用 8 张 A100 训练 5 epoch 约 2 小时，属明确的集群级大规模训练投入，远超一张 4090 预算。数据由开源 MinerU 自动标注（另人工标注 1,000 版报纸布局微调 DocLayout-YOLO、1,200 页盲评人类研究仅用于标注质量验证），评测为 FID/mIoU/Alignment/Overlap 自动指标，GPT-4o/Gemini/Claude 仅作 0-shot 对比基线，无闭源 API 方法依赖、非交叉学科专门设备；因②命中判 B，但可用 4090 走 LoRA/降阶复现
+- **CVPR Highlight** ｜ CausalVAD: De-confounding End-to-End Autonomous Driving via Causal Intervention
+  - 理由：需在 8 张 RTX 3090 上从零端到端训练 VAD 共 60 个 epoch（nuScenes 全量），另有一次全训练集前向遍历构建混淆字典；属于集群级训练规模，远超一张 4090 的复现预算
+- **CVPR Highlight** ｜ Unifying Language-Action Understanding and Generation for Autonomous Driving
+  - 理由：命中②集群——论文明确「trained for 30 epochs on 32 H20 GPUs with a batch size of 48」，即使骨干仅 1B 且用 LoRA（r=32），32 卡并行训练规模也远超一张 RTX 4090 的吞吐/显存预算；数据为 Bench2Drive/CARLA 公开仿真与 PDM-lite 开源专家数据，评测为闭环自动指标，无闭源 API（GPT/Gemini 未进入方法链路）、无人类专家环节、非交叉学科设备。方法要素（动作 token 化、双向目标、C2F）均可在 4090 降阶验证
+- **CVPR Highlight** ｜ HumanNOVA: Photorealistic, Universal and Rapid 3D Human Avatar Modeling from a Single Image
+  - 理由：命中「远超单张 4090 算力」：论文自报实验在 NVIDIA H100 上进行、训练使用 64 张 H100，且自建数据管线生成 100k 人体资产 / 2.6M 张训练图像（含对 DNA-Rendering、MVHumanNet 多相机数据逐实例 3DGS 拟合），属典型集群级大规模训练；虽推理 <1s、模型结构本身非超大，但复现训练成本远超一张 4090 预算，故判 B-大算力。方法与数据均公开、评测为自动指标，无其它三类降级因素
+- **CVPR Highlight** ｜ UIKA: Fast Universal Head Avatar from Pose-Free Images
+  - 理由：§4.1 明确写明训练使用 32 张 NVIDIA H20 GPU、耗时约两周（折合约 1.07 万 GPU·时），属于「集群」档，远超一张 RTX 4090 的预算；其余依赖均为公开件（DINOv3/FLAME/PyTorch3D/公开数据集），无闭源 API 与人类专家标注，但按标准命中②判为 B-大算力
+- **CVPR Highlight** ｜ Counterfactual VLA: Self-Reflective Vision-Language-Action Model with Adaptive Reasoning
+  - 理由：训练基于 NVIDIA 内部 80,000 小时、25 国 human driving 数据（Dtraj 含 11.6M 段 20s clip），由 Qwen2.5-VL-72B-Instruct 教师批量产出反事实推理标注，并对类 Alpamayo-R1 规模的 VLA 做全参数分阶段微调与多轮 rollout–filter–label，属于大规模私有数据 + 大模型教师 + 集群级工程，远超一张 RTX 4090；无闭源 API 与人类专家标注，但按②判为 B-大算力
+- **CVPR Highlight** ｜ MotionCrafter: Dense Geometry and Motion Reconstruction with a 4D VAE
+  - 理由：基于 SVD (Stable Video Diffusion) 预训练视频生成器微调，8×40GB GPU 训练约 3 天（Geometry VAE 40k iter + Motion VAE 20k iter + U-Net 40k iter），U-Net batch size 25，远超一张 RTX 4090 可承担的预算；其余无闭源 API/人类专家依赖
+- **CVPR Highlight** ｜ NeoVerse: Enhancing 4D World Model with in-the-wild Monocular Videos
+  - 理由：生成阶段以 Wan-T2V 14B 为底座训练 Rectified Flow 生成模型，使用 32 张 A800 GPU（第一阶段 150K iter + 第二阶段 50K iter），另需 18 个公开数据集与自建 100 万条互联网视频语料；远超一张 RTX 4090 预算
+- **CVPR Highlight** ｜ Taming Video Models for 3D and 4D Generation via Zero-Shot Camera Control
+  - 理由：主实验基于 Wan2.1 I2V-14B（14B 视频扩散模型）推理，论文明确要求单卡 ≥69GB 显存、最高 1280×720 输出，且 DSG 双路径引导使每步两次去噪前向；一张 RTX 4090（共 24GB）无法常规承载，仅可退到 SVD（24GB）变体或量化/降分辨率
+- **CVPR Highlight** ｜ TimeRipples: Accelerating vDiTs by Understanding the Spatio-Temporal Correlations in Latent Space
+  - 理由：方法本身 training-free，但被测对象是 HunyuanVideo/Wan2.1-14B/CogVideoX1.5-5B/Open-Sora-Plan 四个视频 DiT，论文全部实验在单张 H100 80GB 上完成（仅权重就占 45–58GB、单条视频数百秒）；4090（各 24GB）无法原样承载这些 backbone 的推理与 VBench 评测，超出「单张 4090」算力档位
+- **CVPR Highlight** ｜ Guiding a Diffusion Transformer with the Internal Dynamics of Itself
+  - 理由：命中②远超单张4090算力——在 ImageNet-1K 256×256 上从头训练 678M 参数的 SiT-XL/2 至 800 epochs、LightningDiT-XL/1 至 680 epochs，外加 DiT/SiT 全尺寸系列（B/2→XL/2）的扩展性实验与 50K 样本 FID 评测，属典型的大规模扩散预训练投入（原始 SiT 训练即依赖多卡集群），非一张 4090 可及。方法本身无闭源 API、无人类专家评估、非交叉学科
+- **CVPR Highlight** ｜ 3D-Object Perception Transformer (3PT)
+  - 理由：命中②远超单张4090算力——3PT-D 在约 10 亿图像-渲染对（76.8M 训练图、11 万个 CAD 模型）上做对比学习训练 300k iterations，并配套 Blender 合成数据管线；推理侧论文自报 BOP-Industrial 平均每帧 30.5s 于 H100。训练规模与数据渲染管线为典型集群级投入，非一张 4090 可及；骨干基于开放权重 DINOv2，评测为公开 BOP 基准（自动 AP/AP-mm），无闭源 API、无人类专家逐例评估、非交叉学科数据设备
+- **CVPR Highlight** ｜ AdaSpark: Adaptive Sparsity for Efficient Long-Video Understanding
+  - 理由：后训练基于 Qwen2.5-VL-7B 全参微调，32 张 NVIDIA H100 训练约 4 天（集群级），远超一张 RTX 4090 预算；命中②远超单张4090算力（≥7B全参微调/集群）
+- **CVPR Highlight** ｜ NaTex: Seamless Texture Generation as Latent Color Diffusion
+  - 理由：NaTex-2B 多控制扩散 Transformer「完全使用 3D 数据从头训练」，属大规模生成模型预训练（约 20 亿参数级 DiT），远超一张 RTX 4090 预算；命中②远超单张4090算力（大规模预训练）
+- **CVPR Highlight** ｜ Pluggable Pruning with Contiguous Layer Distillation for Diffusion Transformers
+  - 理由：命中②远超单张4090算力——在 FLUX.1-dev（12B）与 Qwen-Image（20B）上做大模型剪枝蒸馏，论文明确训练使用 8 张 NVIDIA H20 GPU（深度剪枝 6k 步 + 宽度剪枝 2k 步 + 全参微调 1k 步），teacher/student 合计权重已超出一张 4090 的显存预算；属集群级投入
+- **CVPR Highlight** ｜ Learning to Focus and Precise Cropping: A Reinforcement Learning Framework with Information Gaps and Grounding Loss for MLLMs
+  - 理由：命中②远超单张 4090 算力——核心方法是 Qwen2.5-VL-7B-Instruct 的两阶段 GRPO 全参数强化学习：8×A100 训练 80 步、每步 256 样本 × 16 rollouts、最大生成长度 2048，属典型「≥7B 全参微调 + 集群」；虽然无需教师轨迹蒸馏（公开 PixelReasoner/CoF/ThinkLite-VL 的图文 QA 对即可）、无闭源 API 依赖、Stage-II 仅人工标注 256 个bbox（规模小、非核心）、数据为公开基准 HR-Bench/V*，但复现其训练流程超出一张 4090 预算，故判 B-大算力
+- **CVPR Highlight** ｜ VMonarch: Efficient Video Diffusion Transformers with Structured Attention
+  - 理由：命中②远超单张 4090 算力——实验覆盖 Wan2.1-14B 与 Wan2.2-5B 基座，其中 14B/5B 模型在 93×704×1280 分辨率下以「序列并行 size 8」微调 800 步（即 8 卡集群训练 ≥7B DiT 全参），且推理侧 14B 全注意力单条视频 7,903.8 TFLOPs / 2,222s，远超一张 4090 预算；虽然方法本身是「免大改」的注意力替换、1.3B 小模型 1,500 步微调可在单卡复现、数据为公开合成集 Wan14B-Syn-600k/Wan2.2-Syn-32k、评测为 VBench 自动指标（无闭源 API、无人类专家评估、非交叉学科），但主实验矩阵含 14B 级训练构成直接证据，故判 B-大算力
+- **CVPR Highlight** ｜ Uni3R: Unified 3D Reconstruction and Semantic Understanding via Generalizable Gaussian Splatting from Unposed Multi-View Images
+  - 理由：命中②集群——论文明确报告全部实验在 8 × NVIDIA A100 GPU 上完成、2 视角训练约 22 小时（batch=2），且是对 VGGT 初始化的 24 层 Cross-View Transformer + DPT 解码器 + 语义蒸馏的端到端微调，训练数据含 ScanNet++/ScanNet 共 1565 个场景及 RE10K/ACID，属多卡集群级训练，远超一张 RTX 4090 预算；推理侧单次前向 0.15–0.6 秒可降阶使用，但完整复现需原尺度算力
+- **CVPR Highlight** ｜ ReAG: Reasoning-Augmented Generation for Knowledge-based Visual Question Answering
+  - 理由：命中②大算力——生成器为 Qwen2.5-VL-3B/7B，明确「更新 MLP adapter 与 LLM 权重、冻结视觉编码器」，即对 ~7B LLM 做全参数 SFT 冷启动 + GRPO/DAPO 式强化学习后训练，每批 128 prompts × 每条 8 rollouts，在 Encyclopedic-VQA（约 93 万训练样本）与 InfoSeek 全集上训练，属典型「≥7B 全参微调/RL」；致谢中亦明确使用 CINECA 超算资源。方法各组件均开源（EVA-CLIP/GroundingDINO/Qwen2.5-VL），无闭源 API 参与方法链路，评测为自动指标，但完整复现需原尺度算力
+- **CVPR Highlight** ｜ AdaptVision: Efficient Vision-Language Models via Adaptive Visual Acquisition
+  - 理由：基于 Qwen2.5-VL-7B-Instruct 用 GRPO/DTPO 做强化学习策略优化（veRL 框架、batch 512、每 prompt 采样 16 条候选），属 ≥7B 全参策略训练且超出单张 4090 承载；训练奖励中的裁剪奖励 R_crop 由 GPT-4o 判定，另含闭源 API 依赖
+- **CVPR Highlight** ｜ PixDLM: A Dual-Path Multimodal Language Model for UAV Reasoning Segmentation
+  - 理由：PixDLM 以 LLaMA-2-13B 为语言主干做全参 SFT（DeepSpeed ZeRO-2，8×RTX 3090，10 epoch），属 ≥7B 全参微调且需多卡集群；DRSeg 基准的 CoT 标注由 GPT-5 生成并经人工逐条核验，构建流程同时命中闭源 API 与人类专家依赖
+- **CVPR Highlight** ｜ All Roads Lead to Rome: Incentivizing Divergent Thinking in Vision-Language Models
+  - 理由：命中②大算力——MUPO 是 Qwen2.5-VL-3B/7B 的全参数 RL 后训练（GRPO 式），每样本每步生成 N=15 条 rollout、ViRL39K 训 2 个 epoch、多轮采样推理，属于「≥7B 全参微调/RL」范畴，训练成本远超一张 4090 预算（原文未给出 GPU 配置，但此类 RL 训练通常需多卡并行）。方法可用 4090 冻结基座降阶验证
+- **CVPR Highlight** ｜ DocSeeker: Structured Visual Reasoning with Evidence Grounding for Long Document Understanding
+  - 理由：命中②集群——论文明确「All training is conducted on 16 NVIDIA A800 GPUs」，Qwen2.5-VL-7B 全参 SFT（13,986 样本、2 epochs）+ GRPO 强化学习（6 epochs、rollout group 16）远超一张 4090 预算；同时命中①——SFT 数据蒸馏使用 Gemini-2.5-Flash、二次语义校验使用 GPT-4o（闭源 API）。方法可用 4090 冻结基座/LoRA 降阶验证
+- **CVPR Highlight** ｜ ROSE: Rotate Your Large Language Model to See
+  - 理由：7B MLLM（Qwen2.5-7B + SigLIP2 + 约 200M VRMG 参数），使用 LAION-2B 采样 60M + DataComp-1B 合成字幕 90M + FineVision 24M 共约 174M 图文对做三阶段训练，官方在 64 张 NVIDIA A100 上训练 6 天，属典型集群级大规模多模态预训练，远超一张 RTX 4090 预算，故按规则②改判 B-大算力
+- **CVPR Highlight** ｜ Specificity-aware reinforcement learning for fine-grained open-world classification
+  - 理由：基于 Qwen2.5VL-7B 的 GRPO 在线强化学习微调（每样本 10 条 rollout、batch 256、15 epoch），7B 级全参 RL 后训练且致谢中明确使用 CINECA 超算资源，超出单张/一张 4090 可轻松承担的范畴；奖励判定虽用本地开源 LLM（Qwen3-30B-A3B / Llama3-72B）而非闭源 API
+- **CVPR Highlight** ｜ SceneScribe-1M: A Large-Scale Video Dataset with Comprehensive Geometric and Semantic Annotations
+  - 理由：数据集构建动用超过 1000 张 NVIDIA H20、跨机群并行推理、总计约 150k GPU 小时，语义标注依赖 Qwen2.5-VL-72B（72B 级闭源/自托管大模型），几何标注依赖 MegaSaM 与 TAPIP3D 两个大型模型——属于远超一张 RTX 4090 的集群级数据工程；下游实验还重训 MoGe/VGGT/MonST3R/CoTracker3/SpatialTrackerV2/AC3D 等模型，非单卡可复现
+- **CVPR Highlight** ｜ TokenLight: Precise Lighting Control in Images using Attribute Tokens
+  - 理由：模型从文本到视频的基础扩散 Transformer 出发做全参数微调：global batch 160、960px 输入、15000 步（约 2 天）、16×A100-80GB + FSDP，属典型的集群级大模型训练，远超一张 RTX 4090；此外定量评估中包含用户研究（Tab. 2，偏好率 77.5%/89.2%），构成对人工评估的次要依赖。合成数据可由 Blender/Cycles 渲染自建，无闭源 API 与交叉学科设备依赖
+- **CVPR Highlight** ｜ MeshRipple: Structured Autoregressive Generation of Artist-Meshes
+  - 理由：命中②远超单张4090算力——论文自陈模型在 16 张 NVIDIA A800 GPU 上训练 16 天（对照基线 DeepMesh 用 128 张 A100 训练 4 天），属明确的多卡集群级训练，折算远超一张 RTX 4090 的吞吐/显存预算；数据集由 Objaverse-XL/G-Objaverse/ShapeNet/Toys4K/3D-FUTURE 约 30 万网格清洗而来，评测为 CD/HD/NC 自动指标，无闭源 API、无人类专家评估、非交叉学科专门设备；方法可用小规模数据与缩小窗口降阶验证
+- **CVPR Highlight** ｜ gQIR: Generative Quanta Image Reconstruction
+  - 理由：命中②远超单张4090算力——Stage 1 的 quanta-aligned VAE 在 8×A100 上训练 600k 步，属明确的多卡集群级投入（Stage 2 单张 RTX 4090、Stage 3 训练 20k 步相对轻），完整复现主结果远超一张 4090 预算；辅助命中④：真实世界评测依赖作者自研的 1Mpx 被动彩色 SPAD 原型采集「首个彩色 SPAD burst 数据集」，SPAD 光子计数传感器属专门器件，不过主实验可用公开图像/视频 + Bernoulli 仿真完成；无闭源 API、无人类专家评估
+- **CVPR Highlight** ｜ FACE: A Face-based Autoregressive Representation for High-Fidelity and Efficient Mesh Generation
+  - 理由：命中②远超单张4090算力——500M 参数的 ARAE 在 8×A100 80GB 上训练 100K 步，350M 参数的条件扩散 Transformer 另在 32×A100 80GB 上训练 400K 步，属双重多卡集群级投入；数据为 Objaverse/Toys4K/Famous 等公开 3D 资产（约 13 万网格子集 + 5 万图像配对），评测为 HD/CD 自动指标，无闭源 API、无人类专家评估、非交叉学科专门设备；核心表示机制可在小模型/小规模数据上降阶验证
+- **CVPR Highlight** ｜ Dark3R: Learning Structure from Motion in the Dark
+  - 理由：命中②远超单张4090算力——论文自陈「Training is distributed across 8 RTX A6000 GPUs and completes in approximately 15 hours」，对 MASt3R 做 LoRA 师生蒸馏并在自采 6.3 万帧 raw 数据集上训练，属明确的多卡集群级投入；辅助事实：评测基准包含作者用 Sony Alpha I 采集的 63,000 帧曝光包围 raw 数据集（可用消费级相机+泊松-高斯仿真部分替代），无闭源 API、无人类专家评估/用户研究、非交叉学科专门设备；算法可冻结基座降阶验证
+- **CVPR Highlight** ｜ Ov3R: Open-Vocabulary Semantic 3D Reconstruction from RGB Videos
+  - 理由：命中②远超单张 4090 算力——论文明确 Ov3R 在 4 张 NVIDIA A100（64GB）上训练，CLIP3R 使用 24 个编码器块 + 12 个解码器块、2D-3D OVS 在 ScanNet++ 上训练 15 个 epoch 且 batch size 512，并在 ScanNet++ / Aria Synthetic Environments / CO3D-v2 三个大规模多视角数据集上训练，属集群级投入；推理侧可在单张 3090（24GB）以 15 FPS 运行且所有模块均基于开源权重（SAM2.1 / SigLip ViT-SO400 / DINO ViTS-16 / PointMLP-1024），但复现其训练结果远超一张 4090。无闭源 API、无人类专家/用户研究、非交叉学科专门采集设备
+- **CVPR Highlight** ｜ UniPart: Part-Level 3D Generation with Unified 3D Geom-Seg Latents
+  - 理由：命中②远超单张 4090 算力——Geom-Seg VAE 与两级 DiT（global-level DiT + part-level DiT）均基于 Hunyuan3D-2.1 构建，全部训练在 8 张 NVIDIA A800（80GB）上以 batch size 32 完成，训练数据为整合 ABO/Objaverse/Objaverse-XL 的 30 万物体部件级网格（另加 winding-number 重网格化清洗），属大规模全参微调 + 再训练；对比实验还需调用 Hunyuan3D-2.1 生成整体网格。基座与代码均为开源、评测为自动指标（CD/F-Score/IoU），无闭源 API、无人类专家、非交叉学科专门设备
+- **CVPR Highlight** ｜ NI-Tex: Non-isometric Image-based Garment Texture Generation
+  - 理由：命中②远超单张 4090 算力——纹理扩散主干基于 Stable Diffusion 2.1，在 8 张 NVIDIA H200 GPU 上训练约 10 天（512×512、batch size 2），训练数据为 Objaverse 10 万 + TexVerse 9 万 PBR 网格 + BEDLAM 15 万时装网格派生的 3D Garment Videos + 约 5 万张 Nano Banana 编辑图，属集群级训练；辅助命中①：跨拓扑增广依赖闭源图像编辑模型 Nano Banana（Gemini 系），其编辑质量直接决定非等距训练对的多样性。方法为前馈双分支架构、推理轻量，但复现其训练远超一张 4090；评测为 KID/FID 自动指标，无人类专家/用户研究、非交叉学科专门设备
+- **CVPR Highlight** ｜ Lafite: A Generative Latent Field for 3D Native Texturing
+  - 理由：命中②集群——论文实现细节明确「VAE 以 16 张 NVIDIA A100 训练 600K 步、albedo 生成 rectified flow 模型以 32 张 A100 训练 500K 步」，训练数据为 Objaverse/Objaverse-XL/TexVerse 聚合的 100 万件带纹理 3D 资产，远超一张 RTX 4090 的合理预算；另含 20 人/600 次评估的用户研究（辅助命中③）、测试网格来自 Rodin/Meshy/Tripo 等商业生成器与 Qwen2.5-VL 生成评测提示（①边缘）；但其 VAE+rectified flow 表示路线可用小规模公开数据降阶验证
+- **CVPR Highlight** ｜ Reward Forcing: Efficient Streaming Video Generation with Rewarded Distribution Matching Distillation
+  - 理由：训练在 64 张 H200 GPU 上以总 batch 64 跑 600 步（约 3 小时），基座为 Wan2.1-T2V-1.3B 双向视频扩散蒸馏，且推理标称 23.1 FPS 的单卡是 H100——属于「集群训练 + 大模型蒸馏」，远超一张 4090 预算；另有 VLM 奖励模型（VideoAlign）与 Qwen3-VL-235B 评分、补充材料用户研究，但核心否决项为算力
+- **CVPR Highlight** ｜ Gated KalmaNet: A Fading Memory Layer through Test-Time Ridge Regression
+  - 理由：命中②远超单张 4090 算力——主实验构建 2.8B LLM 并在 DCLM 上预训练 100B token（4K 上下文），再做 25B token、128K 上下文续训；吞吐基准在 8×H200 GPU 上测得，属典型大规模预训练/集群级工作量。虽然 GKA 层本身、CH 数值稳定性实验与 GKAVision(~31.8M) 视觉对照在预算内可做，但复现其语言建模主结果必须原尺度算力；另无闭源 API、无人类专家环节、非交叉学科设备
+- **CVPR Highlight** ｜ DABO: Difficulty-Aware Bayesian Optimization with Diffusion-Learned Priors
+  - 理由：命中②集群——论文离线阶段明确在 4 张 A40 上训条件扩散模型约 72 小时（288 GPU·小时）、再在 8 张 A40 上训 17.2M 参数的 DA-PFN 约 96 小时（768 GPU·小时），合计约 1056 GPU·小时的集群级元训练；这是方法不可替换的核心组件（学习式先验），完整复现远超一张 4090 的常规预算。无闭源 API、无人类专家/用户研究、非交叉学科；在线推断本身轻量（每步约 +130ms），可用降阶配置做 4090 验证
+- **CVPR Highlight** ｜ AVA-VLA: Improving Vision-Language-Action models with Active Visual Attention
+  - 理由：基座为 OpenVLA-OFT（LLaMA2-7B 骨干）的 VLA 全量微调，实验在"多张 Nvidia A800 GPU"上完成，并需真实双臂机器人采集 30–450 条/任务的遥操作演示。命中②（≥7B 大模型微调 + 多卡集群），远超一张 4090 预算
+- **CVPR Highlight** ｜ Cross-Hand Latent Representation for Vision-Language-Action Models
+  - 理由：XL-VLA 以 π0/PaliGemma 级 VLA 为骨干，在 8 张 NVIDIA H100（80GB）上训练 60K 步、batch 128，并需 4 种灵巧手 + 双臂平台的 2M 遥操作演示数据采集。命中②（大规模集群训练），远超一张 4090 预算
+- **CVPR Highlight** ｜ Tracking by Predicting 3-D Gaussians Over Time
+  - 理由：Video-GMAE 自监督预训练在 64 张 V100 上训练 90 epoch（batch 128，ViT-base/large 规模 + 可微高斯溅射解码器），属于大规模视频预训练集群；命中②（大规模预训练 / 集群）。下游微调评测虽仅用单张 A100，但核心贡献是预训练范式，无法用一张 4090 复现
+- **CVPR Highlight** ｜ STCast: Adaptive Boundary Alignment for Global and Regional Weather Forecasting
+  - 理由：气象预测框架，全球模型在 16 张 NVIDIA Tesla A100 上训练 100 epoch，使用 1979–2019 年 1.4°、70 变量的 40 年 ERA5 再分析数据，12 专家版参数量约 654.8M。命中②（多卡集群 + 大规模时空预训练），远超一张 4090 预算
+- **CVPR Highlight** ｜ Brewing Stronger Features: Dual-Teacher Distillation for Multispectral Earth Observation
+  - 理由：主模型预训练使用 16×NVIDIA A100、500K 图像、Swin 骨干训练 100 epochs（含从 DINOv3 蒸馏 ViT-L 级光学教师），远超单张 4090 预算；命中规则②「大规模预训练/集群」
+- **CVPR Highlight** ｜ StaMo: Unsupervised Learning of Generalizable Robot Motion from Compact State Representation
+  - 理由：核心是重训 Stable Diffusion 3 的 DiT 解码器作状态压缩器，并重训 OpenVLA / OpenVLA-OFT（7B 级 VLA）进行世界模型与协同训练，属「≥7B 全参微调/大规模生成模型微调」范畴；真实世界验证还依赖 FR3 机械臂等实体设备。命中规则②
+- **CVPR Highlight** ｜ PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation
+  - 理由：论文明确为「large pre-trained 3D world model」：主干扩展至 PTv3-1B（10 亿参数点云 Transformer），训练数据自建 ~2M 轨迹 / ~500 小时（DROID 真实数据 + BEHAVIOR-1K 仿真），需在集群上完成大规模预训练；虽然单卡可跑推理与小规模消融，但核心贡献的训练配方远超一张 4090 预算
+- **CVPR Highlight** ｜ Boosting Vision-Language-Action Finetuning with Feasible Action Neighborhood Prior
+  - 理由：实验基于 7B 参数的 OpenVLA（Llama2-7B 骨干，SigLIP+DINOv2 双视觉编码器）做 SFT 全参微调，并在 ManiSkill3 GPU 并行仿真上用 PPO 对同一 7B 策略做强化微调（RFT）；论文自述全部实验在 NVIDIA A100 80GB GPU 上进行——7B 级 VLA 的全参微调 + RL 后训练远超一张 4090 预算，命中规则②（≥7B 全参微调）
+- **CVPR Highlight** ｜ A Frame is Worth One Token: Efficient Generative World Modeling with Delta Tokens
+  - 理由：模型本身紧凑（DeltaWorld-0.3B），但主实验是「从大规模视频从头预训练生成式世界模型」：~4M 视频样本、batch=1024、300K 次迭代、BoM 训练 K=256 个噪声查询（消融档也达 100K iter / K=16），且需在冻结 DINOv3 上对全部帧做特征抽取；按论文自报 FLOPs 口径估算总训练量约 10^20–10^21 FLOPs，属工业级多卡训练，完整复现远超一张 4090 预算，命中规则②（大规模预训练/集群）；推理与消融规模（100K iter、256×256、K=16）仍可在双卡内做二次验证
+- **CVPR Highlight** ｜ Representing 3D Faces with Learnable B-Spline Volumes
+  - 理由：命中②远超单张4090算力——论文训练 ViT-S/M/L 规格的 CUBE transformer 编码器，最大的 CUBE-L 达到 ViT-L 规模（d=1024），明确「train our model on 16 TPUs with a batch size of 64 for 250,000 iterations」，最大模型训练约 1 天，属 TPU 集群级投入；输入序列含 5 万采样扫描点 token + m³ 控制 token（最大 4096 个），单次前向的注意力开销与 25 万次迭代总量合计远超一张 4090 预算。数据为 30 万合成样本（程序化人头 + Blender 16 机位渲染 + MVS 重建，无需人工配准），评测为 PTS/V2V 自动指标，无闭源 API、无人类专家评估、非交叉学科专门设备；CUBE-S（ViT-S）在合成测试集上的消融可降阶到一张 4090 验证方法本身
+- **CVPR Highlight** ｜ Unlocking Motion from Large Vision Models with a Semantic and Kinematic Duality for Gait Recognition
+  - 理由：命中②远超单张4090算力——论文明确报告在 16 张 NVIDIA RTX 6000 Ada GPU 上训练 4×10^5 次迭代、batch 128（16 身份 × 8 序列）、每序列 30 帧 448×224 并逐帧过冻结 DINOv3 大视觉模型主干，属典型集群级训练规模；辅助证据：GCaption 标注管线使用 Gemini-2-Flash-Lite / GPT-4o 等闭源 API 并由 MTurk 人工校验（但模型、代码与数据均已开源，不构成硬阻塞）。无交叉学科专门设备依赖
+- **CVPR Highlight** ｜ Sparse-LaViDa: Sparse Multimodal Discrete Diffusion Language Models
+  - 理由：命中条件②远超单张 4090 算力——基座为 10.4B 参数统一 MDM「LaViDa-O」（≥7B 全参 SFT），论文明确在 64 张 NVIDIA H100 GPU 上训练 100K 步，SFT 数据为 20M 图文对 + GPT-Edit-1.5M 编辑数据，推理评测亦在 A100 上 1024px 运行；一张 4090（共 24GB 显存、无 NVLink 集群环境）无法承担该规模的全参微调，故判 B-大算力
+- **CVPR Oral** ｜ A Style is Worth One Code: Unlocking Code-to-Style Image Generation with Discrete Style Space
+  - 理由：核心 pipeline 需在预训练 Qwen-Image T2I-DM（十亿参数级 DiT，论文明确「initialized from pretrained T2I-DM [45]」并继续训练 60,000 步、batch 64、392×392、lr 4e-6 的全参微调量级）上训练；该模型规模的完整微调远超一张 RTX 4090 的显存与吞吐预算（需集群）。风格码本（ViT+对比损失）与 Qwen2-0.5B 自回归风格生成器本身很小，但方法的完整复现依赖大模型微调阶段。无闭源 API 参与方法本身（Midjourney 仅作对比基线）、无人类专家评估、非交叉学科
+- **CVPR Oral** ｜ Efficiently Reconstructing Dynamic Scenes One D4RT at a Time
+  - 理由：编码器为 1B 参数 ViT-g、解码器 144M，训练用 64 块 TPU 跑 500k 步约 2 天，属于集群级训练规模，远超一张 RTX 4090 预算；但依赖公开数据集与公开 VideoMAEv2 预训练权重，无闭源 API / 人类专家 / 交叉学科问题
+- **CVPR Oral** ｜ FUSER: Feed-Forward Multiview 3D Registration Transformer and SE(3)^N Diffusion Refinement
+  - 理由：FUSER 约 0.6B 参数，训练使用 8 张 NVIDIA L20（每张 45GB），属于多卡集群级训练；虽推理单卡、公开 π3 预训练权重初始化且评测为公开基准自动指标，但训练规模远超一张 RTX 4090 预算
+- **CVPR Oral** ｜ Selfi: Self-improving Reconstruction Engine via 3D Geometric Feature Alignment
+  - 理由：命中规则②：几何特征对齐阶段在 128 张 NVIDIA H100 上训 150k 迭代约 2 天，高斯头阶段再用 128 张 H100 训 1.5 天，属于典型集群级算力（合计约 4.6 万 H100·小时量级），远超一张 RTX 4090 预算；其余方面无问题（自监督、无闭源 API、无人类专家标注）
+- **CVPR Oral** ｜ SparseWorld-TC: Trajectory-Conditioned Sparse Occupancy World Model
+  - 理由：命中规则②：全部模型在 8 张 NVIDIA H20 GPU 上训练 70 个 epoch（总 batch 仅 8，属典型多卡数据并行的集群级训练），远超一张 RTX 4090 的卡数与显存预算；方法本身无闭源 API（ResNet-50/DINOv3-Base 均开源）、数据为公开 Occ3D-nuScenes、评测为几何/语义 IoU 自动指标、无人类专家标注或用户研究
+- **CVPR Oral** ｜ PixelDiT: Pixel Diffusion Transformers for Image Generation
+  - 理由：命中「远超单张 4090 算力·大规模预训练」：797M 类条件模型在 ImageNet-1K 上从零训练 320 epoch（bs=256），1.3B 文生图模型使用 26M 图文对在 1024² 分辨率从零预训练（512² 阶段 batch=1024、1024² 阶段 batch=768，共 400K+100K 迭代），属典型集群级预训练；一张 4090 无法复现原文训练规模。方法本身无闭源 API、无人类专家标注/用户研究、无交叉学科设备
+- **CVPR Oral** ｜ Native and Compact Structured Latents for 3D Generation
+  - 理由：三个 flow-matching DiT 各约 1.3B（合计约 4B）参数，在 32×H100、batch 256 下训练；SC-VAE 在 16×H100、batch 128 下训练；训练资产约 80 万（Objaverse-XL/ABO/HSSD + TexVerse），推理时延以 H100 计——远超一张 4090 预算；评测另含约 40 人用户研究（Table 2 偏好率），构成对真人评估的额外依赖
+- **CVPR Oral** ｜ From Pairs to Sequences: Track-Aware Policy Gradients for Keypoint Detection
+  - 理由：命中②远超单张4090算力——描述子分支需在 MegaDepth 上预训练、关键点策略分支需在 5 帧序列上做 RL 训练，论文明确两阶段各训练 50,000 步、均使用 8 张 NVIDIA H20 GPU；backbone 升级为 DINOv3-ConvNeXt(base)，属典型集群级训练规模，单卡/双卡无法按原配置复现
+- **CVPR Oral** ｜ VGGT-Ω
+  - 理由：命中②远超单张4090算力——模型最大 10B 参数（0.5B→10B 四个变体）、以 128 张 96GB H100 训练 240K 步（FSDP+梯度检查点），挖掘约 4000 万段内部互联网风格视频并经标注流水线筛出约 80 万高质量序列（另有 30 余个公开数据集约 3M 序列 + 18M 无标注视频做自监督），且大量使用 Meta 内部数据；下游还在 LIBERO 上做 VLA 应用验证。完整复现远超一张 4090 的算力与数据边界，故判 B-大算力
+- **CVPR Oral** ｜ AToken: A Unified Tokenizer for Vision
+  - 理由：命中②远超单张4090算力——800M 参数统一视觉分词器在 256 张 H100 上训练四阶段共 550K 步，训练数据含 DFN、Open Images、WebVid、Panda70M、Objaverse+Cap3D 及 Apple 内部数据集；下游还接入 7B 级 MLLM 做理解评测。一张 4090 只能在子集上做思想级验证，完整复现超出预算，故判 B-大算力
+- **CVPR Oral** ｜ Learning Convex Decomposition via Feature Fields
+  - 理由：前馈模型在 Objaverse 约 34 万形状上用 8×NVIDIA A100 训练 600,000 步、历时一周，属集群级算力，远超单张 RTX 4090 预算；但模型本身很小（PVCNN+六层 Transformer），单形状优化与推理均可单卡完成
+- **CVPR Oral** ｜ SimScale: Learning to Drive via Real-World Simulation at Scale
+  - 理由：在 100K 真实驾驶场景上重建 3DGS 资产并渲染出 147K recovery + 237K planner 仿真场景（合计约 38 万段多视角视频），规划器全部从头训练于 NVIDIA H20-3e GPU；这是典型的工业级集群算力开销，远超一张 RTX 4090 预算；无闭源 API / 人类专家评估问题
+- **CVPR Oral** ｜ Thinking with Drafts: Speculative Temporal Reasoning for Efficient Long Video Understanding
+  - 理由：框架由 7B 目标 MLLM + 3B 草稿 MLLM 组成，二者均在自建的 SpecTemp-80K 上先做全参 SFT 再做 GRPO 强化微调，属明确的「≥7B 全参微调」训练开销；此外数据集标注离线调用 GPT-4o（一次性成本）。推理本身轻量，但训练超出一张 RTX 4090 预算
+- **CVPR Oral** ｜ Wan-Weaver: Interleaved Multi-modal Generation via Decoupled Training
+  - 理由：命中②大规模预训练——planner 以自研 Qwen2.5-VL-32B-Think（32B）初始化并在 35.72G token 上微调，visualizer 为从零训练的 DiT、消耗 9.6T token，均远超一张 4090 预算；此外数据合成依赖顶级 LLM/VLM、评测以 GPT-4o 为裁判且与闭源 Nano Banana 对比（次要的①③边缘证据），故由 A 下调为 B
+- **ICLR Oral** ｜ Verifying Chain-of-Thought Reasoning via Its Computational Graph
+  - 理由：核心方法要求为目标模型每个 MLP 训练过完备 transcoder（词典维度 131072），论文在 4 节点 × 8 张 H200（共 32 张）上于 10B token 的 RedPajama-V2 子集训练 4 个 epoch，属于典型集群级训练，远超一张 4090；虽然作者开源了 Llama 3.1 8B 的训练好的 transcoder 使下游流程可复现，但把 CRV 迁移到任何新模型都必须重训 transcoder；此外 GSM8K 标注用 Llama 3.3 70B 当专家评审并有人工复核
+- **ICLR Oral** ｜ LongWriter-Zero: Mastering Ultra-Long Text Generation via Reinforcement Learning
+  - 理由：训练基于 Qwen2.5-32B 全参 RL，使用 Megatron 框架在 8 节点×8 张 H800（共 64 GPU）上训练；另含 30B token 的持续预训练（32K 上下文）；Writing RM 依赖人工标注偏好数据微调（同时命中「人类专家」条目）。远超一张 RTX 4090 预算
+- **ICLR Oral** ｜ On the Generalization Capacities of MLLMs for Spatial Intelligence
+  - 理由：全部实验在 8×H100 80G 上完成，基于 VG-LLM-4B（Qwen2.5-VL-3B + VGGT-1B）做多数据集混合的一整个 epoch 训练，MLLM、相机射线嵌入与几何先蒸馏模块均参与优化，属集群级训练；另有 UniDepth v2 蒸馏（权重开源，不构成闭源依赖），评测以合成缩放/裁剪构造跨相机测试，不依赖人类专家
+- **ICLR Oral** ｜ Monocular Normal Estimation via Shading Sequence Estimation
+  - 理由：在 8×H100 80G 上训练/微调视频扩散模型，并在自建的 MultiShade 合成数据集（约 300 万图像-法向对，9 万个 Objaverse 模型 × 多视角 × 多种光照与材质增广）上训练；同时数据渲染本身需要大规模 Blender 离线渲染。无闭源 API 依赖，评测为公开基准的自动指标，不需人类专家
+- **ICLR Oral** ｜ DepthLM: Metric Depth from Vision Language Models
+  - 理由：在 128 张 H100 上训练 3B/7B/12B 的 VLM，训练样本 23M–60M、耗时约 2–4 天，使用 FSDP + 梯度检查点；虽基于 Qwen2.5-VL / Pixtral 等开源权重且无需闭源 API 或人类专家，但训练规模远超一张 RTX 4090 预算
+- **ICLR Oral** ｜ True Self-Supervised Novel View Synthesis is Transferable
+  - 理由：原论文训练使用 4 张 NVIDIA H200（stereo-monocular，约 15 小时/10 万步）与 8 张 H200（多视图，约 48 小时/10 万步），属多卡集群规模、远超一张 4090 的预算；但模型本体仅约 8 层 ViT（~30M），缩小 batch/步数后仍可能在双 4090 上做降级复现
+- **ICLR Oral** ｜ MomaGraph: State-Aware Unified Scene Graphs with Vision-Language Models for Embodied Task Planning
+  - 理由：核心模型 MomaGraph-R1 是在 Qwen2.5-VL-7B-Instruct 用 DAPO 强化学习全参数训练，附录 A.2 明确「8×80GB A100 约 13 小时」；此外数据构建含大量人工标注、评测含真机器人（RobotEra Q5）实验，命中②大算力并同时沾③人类专家/④专门设备
+- **ICLR Oral** ｜ SANA-Video: Efficient Video Generation with Block Linear Diffusion Transformer
+  - 理由：核心视频生成模型在 64 张 H100 上持续预训练约 12 天、数据规模 O(10M) 且含内部数据，属于大规模视频预训练，远超一张 RTX 4090 预算；但架构设计本身（线性注意力 + 常量 KV cache）可低成本复现验证
+- **ICLR Oral** ｜ Exploring Synthesizable Chemical Space with Iterative Pathway Refinements
+  - 理由：虽然模型本身很小（自回归 166M + Edit Bridge 174M），但原文训练使用 8 张 A100 训 5 天，并用 120 张 A100 花 3 天离线生成 10.5M 条 Edit Bridge 训练对，合计约 9600 A100 小时，属典型集群级流水线，远超一张 RTX 4090 预算；批次标注的「单卡轻松」只看了模型参数量
+- **ICLR Oral** ｜ Partition Generative Modeling: Masked Modeling Without Masks
+  - 理由：主实验需在 8 张 GPU（2 节点）上训 1M 步 LM1B（约 22 小时）与 16 张 GPU（4 节点）上训 1M 步 OpenWebText（约 4.5 天），ImageNet 另需约 3.8 天，外加 5 轮 SDTT 蒸馏；合计约 2500+ GPU 小时的多节点训练，超出双卡 4090 预算数倍；但模型仅 1.7–2.7 亿参数、数据与代码开放，小规模机制验证仍可在双卡完成
+- **ICLR Oral** ｜ NextStep-1: Toward Autoregressive Image Generation with Continuous Tokens at Scale
+  - 理由：14B 自回归主干（从 Qwen2.5-14B 初始化）在约 1.84T token 上预训练，另加 40B annealing、5B SFT 与 300 步 DPO，属典型超大规模多模态预训练；另有 GEdit-Bench 以 GPT-4.1 作为评分器（评估侧闭源依赖）。均远超一张 RTX 4090 预算
+- **ICLR Oral** ｜ VibeVoice: Expressive Podcast Generation with Next-Token Diffusion
+  - 理由：核心是 Qwen2.5-1.5B/7B 的 LLM + 扩散头在约 800 亿 token 的内部伪标注播客数据上持续训练（1.5B 版即用 64 张 AMD MI300X 训练约 170 小时，7B 版因资源限制被迫砍掉最后一段课程学习），属于典型的大规模训练；另有 24 人 MOS 主观评测（次要因素）
+- **ICLR Oral** ｜ UALM: Unified Audio Language Model for Understanding, Generation and Reasoning
+  - 理由：统一模型从 Qwen2.5-7B 出发做多模态持续预训练，训练数据约 3000 万条（≈8 万小时 / 170 亿 token），原文写明使用「16 节点 × 8 张 A100 80GB」共 128 张 GPU、训练 660,000 步；另有 MTurk 人工主观评测作为辅助证据。属于典型的大规模集群训练，远超一张 RTX 4090 预算
+- **ICLR Oral** ｜ OpenThoughts: Data Recipes for Reasoning Models
+  - 理由：论文用「1000+ 受控实验」的系统消融来搜索 SFT 数据配方，每组实验都要在 Qwen2.5-7B-Instruct 上微调，并把最终流程扩到 120 万条样本训练 OpenThinker3-7B；DeepSpeed v3 训练并明确感谢 JUWELS Booster、LEONARDO、TACC Vista、NHR 等超算/集群资源，属于典型的大规模计算研究，远超一张 RTX 4090
+- **ICLR Oral** ｜ Through the Lens of Contrast: Self-Improving Visual Reasoning in VLMs
+  - 理由：核心流程包含 ①Qwen2.5VL-7B 与 InternVL2.5-8B 的「全参数 SFT」（3 epoch、batch 256、仅冻结视觉塔），单是权重+梯度+Adam 状态就逼近甚至超过一张 4090 共 24GB 显存；②用开源 Qwen2.5-72B 在 21 个 VQA 数据集上做 contrast/rethink 推理以产出 55K 条 rationale，需要多卡并行。命中判据「≥7B 全参微调」
+- **ICLR Oral** ｜ MetaEmbed: Scaling Multimodal Retrieval at Test-Time with Flexible Late Interaction
+  - 理由：附录 A.1 Table 4 列出各变体训练成本为「32 H100s for 14/23/30h」与「64 H100s for 25h」，其中 METAEMBED-32B 更使用 64 张 H100 SXM5；主结果 SOTA 由 7B/32B 模型在集群上训练得到，远超一张 4090 的算力预算
+- **ICLR Oral** ｜ Mamba-3: Improved Sequence Modeling using State Space Principles
+  - 理由：核心贡献是新型序列混合层，但全部关键结论都建立在大规模预训练上：180M–1.5B 模型在 FineWeb-Edu 上统一训练 100B token（最小档 180M 也需约 26 天/4090，1.5B 档约 200 天量级），且张量核对齐实验在单张 H100-SXM 上进行；属于「大规模预训练」依赖，超出一张 4090 的合理预算。缓解因素：状态追踪/消融等机制性实验只需 440M 以下、Chinchilla 规模（4090 数天可跑），作者亦承诺开源快速训练/推理 kernel
+- **ICLR Oral** ｜ WAVE: Learning Unified & Versatile Audio-Visual Embeddings with Multimodal LLM
+  - 理由：虽然方法层面只是 LoRA + 轻量融合头，但训练规模是典型集群级：BEATs 对齐器预训练用 128 张 H20、3 个 epoch（WavCaps/AudioCaps/Clotho），主训练在 192 张 H20 上跑 1 个 epoch、约 36 小时，训练数据 4.9M 对（含 Panda-70M 的 100 万视频重标注）；骨干为 7B 的 Qwen2.5-Omni。这远超一张 4090 的预算（显存与卡数都不在一个量级）。缓解因素：作者承诺开源代码/数据/checkpoint（github.com/TCL606/WAVE），因此可以「用现成权重做评测与小规模消融」，但复现训练不可能
+- **ICLR Oral** ｜ Stable Video Infinity: Infinite-Length Video Generation with Error Recycling
+  - 理由：基座是 Wan2.1-I2V-14B-480P，训练使用 DeepSpeed Stage-2 分布式并在大规模 GH200 集群上进行，误差库 warmup 需要跨机器 gathering；14B 模型 + 多节点训练远超单张 4090 预算
+- **ICLR Oral** ｜ TROLL: Trust Regions Improve Reinforcement Learning for Large Language Models
+  - 理由：全参数 RL 微调 Qwen3-8B/14B、Qwen2.5-7B、Llama-3.1-8B 等 ≥7B 模型（verl 框架，多卡训练）；受控实验中 Qwen3-4B 单卡即需 34.6–36.2 GiB 显存，超过单张 4090 的 24GB，命中「≥7B 全参微调」降级条件
+- **ICLR Oral** ｜ Instilling an Active Mind in Avatars via Cognitive Simulation
+  - 理由：命中②：基于预训练 DiT 骨干在 15,000 小时视频上做主训练 + 100 小时高质量子集微调，属大规模视频生成模型训练，远超一张 4090；同时命中③：核心结论（语义自然度、上下文一致性）依赖 40 人成对比较用户研究（GSB/LSI/MU/ID），客观指标（FID/FVD/Sync-C）几乎饱和无法区分。无闭源 API 依赖（System 2 用开源 miniCPM-o 与 Seed-1.5-VL）
+- **ICLR Oral** ｜ InfoTok: Adaptive Discrete Video Tokenizer via Information-Theoretic Compression
+  - 理由：命中②：附录 C 明示所有模型在 32 张 H100（4 节点）上训练 4 天、约 1e5–2e5 步、33 帧视频 clip，且建立在预训练的 Cosmos 离散视频 tokenizer 之上，属集群级训练，远超一张 4090；评测为 PSNR/SSIM/LPIPS/FVD/BPP16 等自动指标，无闭源 API、无人类专家标注
+- **ICLR Oral** ｜ FlashWorld: High-quality 3D Scene Generation within Seconds
+  - 理由：命中②：附录 A 明示以 WAN2.2-5B 视频扩散模型初始化，64 张 NVIDIA H20 GPU 上用 FSDP 训练，预训练约 3 天 + 后训练约 2 天、batch 64、共 3 万步，属典型大规模集群训练；数据集为 MVImgNet/RealEstate10K/DL3DV10K 等多视角大数据，另含 proprietary video dataset 合成 OOD 数据
+- **ICLR Oral** ｜ MotionStream: Real-Time Video Generation with Interactive Motion Controls
+  - 理由：教师模型训练动用了 32 张 A100 约 3 天（Wan 2.1-1.3B，OpenVid-1M 过滤后 0.6M 视频 + 合成数据，batch 128、两阶段共 5.6K 步），另训练 Wan 2.2-5B 变体，属典型集群级训练；虽推理可在单卡实时，但复现其训练流程远超一张 4090 预算。
+- **ICLR Oral** ｜ DCFold: Efficient Protein Structure Generation with Single Forward Pass
+  - 理由：论文的完整训练流水线在 64 卡 H800 集群上执行（Stage 1 扩散一致性蒸馏 40 小时 + Stage 2 Pairformer 一致性 7 小时），合计约 3000 H800·时，远超一张 RTX 4090 的预算（按 4090 与 H800 单卡吞吐差距估算需数周至数月）；方法虽基于开源的 Protenix 权重、且推理评估只需单卡，但「训练得到 DCFold」这一核心贡献无法在 4090 内复现。binder hallucination 实验另需 AF2/Rosetta/ProteinMPNN 流程，单张 H800 上单次运行 105 秒
+- **ICLR Oral** ｜ Hubble: a Model Suite to Advance the Study of LLM Memorization
+  - 理由：核心贡献是「带受控扰动的开放模型套件」，其构建需要对 1B/8B 参数模型在 100B–500B token 语料上进行多组完整预训练，论文明确使用了 64 卡 A100 集群、约 200k GPU·小时（NAIRR/DGX Cloud），远超一张 RTX 4090 预算。虽然模型、数据、代码全部开源使后续研究可在 4090 上做，但「重建/扩展该套件」这一核心工作不可在预算内复现。附带说明：paraphrase 变体使用 GPT-3.5/4.1-mini 闭源 API 生成数据（次要辅助环节，非主要判定依据）
+- **ICLR Oral** ｜ Mixture-of-Experts Can Surpass Dense LLMs Under Strictly Equal Resource
+  - 理由：为回答「等参数/等算力/等数据下 MoE 能否胜 dense」，累计训练近 200 个 2B 模型 + 50 余个 7B 模型、处理 50T tokens，单是 7B dense 基线 C≈5.45e21 FLOPs 就远超一张 4090（约 80 TFLOPS×2 需数百天），命中「大规模预训练」条件
+- **ICLR Oral** ｜ FALCON: Few-step Accurate Likelihoods for Continuous Flows
+  - 理由：论文报告全部训练在 H100/L40S 异构集群上以 DDP 运行（附录 D），命中「集群」条件；虽单模型仅 3.2M 参数、数据来自已发表的 MD 数据集，但按规则②降级。模型规模小意味着可在一张 4090 上做部分复现与小体系扩展
+- **ICML Oral** ｜ Do We Need Adam? Surprisingly Strong and Sparse Reinforcement Learning with SGD in LLMs
+  - 理由：核心实验是在 Qwen3-8B 与 Llama-3.1-8B（≥7B）上做全参数 GRPO/PPO 强化学习训练，动用 4 张 96GB NVIDIA GH200、FSDP 分布式、batch 256、每轮两 epoch，rollout 长度最高 8K——属于「≥7B 全参微调 + 多卡集群」的典型大算力场景，远超一张 4090；结论虽对小模型同样有参考价值，但复现主表需要多节点级资源。代码已开源（github.com/SagnikMukherjee/sgd_adam_rlvr），小模型（Qwen3-1.7B）子集在 4090 上可部分复现
+- **ICML Oral** ｜ Protein Autoregressive Modeling via Multiscale Structure Generation
+  - 理由：训练在 8×H100 GPU 集群上完成：200K steps、每卡 batch 15，PAR(60M+400M) 仅 100K steps 就需 23 小时（附录 C.10），主结果使用 400M+60M 模型并另做 5K–10K 步微调；一张 RTX 4090 复现同等规模训练需数天至数周量级，远超单卡/双卡常规预算。数据为公开 AFDB/PDB，评估依赖开源 ESMFold/ProteinMPNN/Foldseek，无闭源 API、无人工标注。
+- **ICML Oral** ｜ Controlled LLM Training on Spectral Sphere
+  - 理由：核心实验是大规模 LLM 预训练：Dense 1.7B（Qwen3 架构，100B token OLMo-Mix-1124）、MoE 8B-A1B（DeepSeek-V3 构型，64 专家 top-4）与 200 层 DeepNet，性能统计在 NVIDIA B200 上采集、Megatron 分布式实现；其中 MoE 8B-A1B 已超过 7B 门槛且整体属于集群级预训练，远超一张 4090；方法本身（谱球优化器）可在小模型上做机制验证，但论文的收益主张全部绑定在上述规模上
+- **ICML Oral** ｜ ECHO: Elastic Speculative Decoding with Sparse Gating for High-Concurrency Scenarios
+  - 理由：论文主打高并发生产级服务，实验在 8×H100 GPU 集群上评测到 Qwen3-235B（MoE 工业级模型），其核心场景——Qwen3-235B 在 BS 至 256 的高并发验证计算饱和——远超一张 4090 的承载能力；Qwen3-235B 权重与 KV cache 规模、SGLang 高并发服务栈均非单卡/双卡可复现。需要说明：方法本身 training-free，低载子集（Vicuna-13B / LLaMA-3.1-8B / Qwen3-8B 在 BS=1 的加速）可以在一张 4090 上降级复现，但论文主张的「高并发弹性调度」主结果无法在预算内验证
+- **ICML Oral** ｜ The Obfuscation Atlas: Mapping Where Honesty Emerges in RLVR with Deception Probes
+  - 理由：实验横跨 Llama-3-8B / Gemma-3-12B / Gemma-3-27B / Llama-3-70B 四个规模的 RLVR 训练，其中 Gemma-3-27B 用 2 张 GPU、Llama-3-70B 用 FSDP 全分片 + 4 张 GPU + vLLM（附录 H 表 13），远超一张 4090；此外附录 Q 用闭源 GPT-5.2-2025-12-11 对 34 个混淆策略模型做分类（属闭源 API 辅助分析）
+- **ICML Oral** ｜ RoboMME: Benchmarking and Understanding Memory for Robotic Generalist Policies
+  - 理由：主实验在 3.2B 参数的 π0.5 VLA 上微调 14 个记忆变体各 80k 步，多数用 4×A40（FSDP）训练 3–6 天、RMT 变体用 2×H100、OpenVLA-OFT 用 2×H200（附录 B），属多卡集群级算力，远超一张 RTX 4090；另有 18 人参与的用户研究（Appendix B.7）与 Franka 真机平台（350 条演示）作为补充证据
+- **ICML Oral** ｜ Towards Sub-Second Molecular Docking as a Structural Primitive: A Quantized Consistency Diffusion Framework
+  - 理由：扩散预训练在 8 张 NVIDIA H20 GPU 上 FP32(+TF32) 跑了约 60 小时（200k 全局步，物理 minibatch=1 复合物/GPU，另加 100k 步 PCR 微调），属多卡集群级训练，远超一张 RTX 4090；推理与量化部署本身只需单张 H20、甚至可在更小卡上复现
+- **ICML Oral** ｜ RAGEN-2: Reasoning Collapse in Agentic RL
+  - 理由：主实验为 Qwen2.5-3B 的多环境 RL（veRL、最长 400 次 rollout-update、每次 128 条轨迹），但 Table 3 的模型规模消融包含 Qwen2.5-7B 的 PPO 全参训练（全文未用 LoRA，为全参数策略梯度），属「≥7B 全参微调」，超出一张 RTX 4090；3B 及以下的绝大部分实验仍在预算内，故为部分可裁剪复现
+- **ICML Oral** ｜ SVRG and Beyond via Posterior Correction
+  - 理由：GPT-2-125M 从 scratch 在 OpenWebText 约 50B tokens 上预训练、8×A100 跑 1.5 天，ImageNet/ResNet-50 用 8 GPU，另有 Qwen2.5-0.5B 全参微调与 Llama-3.1-8B LoRA——命中「大规模预训练 / 集群」条件②
+- **ICML Oral** ｜ The Flexibility Trap: Rethinking the Value of Arbitrary Order in Diffusion Language Models
+  - 理由：LLaDA-8B-Instruct 的**全参数** GRPO 强化学习训练在 16×H100 集群上完成，且评估覆盖 LLaDA/Dream/LLaDA-1.5 等 7–8B 扩散模型——命中「≥7B 全参微调 / 集群」条件②
+- **ICML Oral** ｜ From Abstraction to Instantiation: Learning Behavioral Representation for Vision-Language-Action Model
+  - 理由：论文在 π0.5（PaliGemma 系 VLA 骨干，约 3B 级）上做**整模型联合微调**，明确写「30k steps、global batch size 256、8×A800-80GB GPU 集群」；同时核心评估包含真实机械臂（GALAXEA R1 Lite 14-DoF 双臂平台）上的专家示范采集与 rollout。单台/双台 RTX 4090 无法复现其训练协议与真机评测，故判为 B-大算力（并附带真机/人类示范依赖）
+- **ICML Oral** ｜ POET-X: Memory-efficient LLM Training by Scaling Orthogonal Transformation
+  - 理由：论文的立身之本是「在单张 NVIDIA H100 上预训练十亿参数级 LLM」——Llama-3B 用 60B token 训练、Llama-8B/13B 的 BF16 内存剖析与 5B/10B token 收敛实验均在单张 H100 上完成，并在 4 节点 × 8 GPU = 32 张 H100 的多节点集群上做分布式吞吐对比。这同时命中「大规模预训练」与「集群」两条标准；RTX 4090（24GB）无论显存还是吞吐都无法复现其核心规模结论，故判为 B-大算力
+- **ICML Oral** ｜ ReQAT: Achieving Full-Precision Reasoning Accuracy with 4-bit Floating-Point Quantization-Aware Training
+  - 理由：主实验对 R1-Qwen-14B / R1-Llama-8B 做全参数 BF16 微调 + FP4 QAT，训练 token 预算 140M–350M、序列长 25K（附录 D.2），吞吐评测用 NVIDIA DGX Spark（128GB 统一内存）与单张 B200；14B 全参微调仅权重+AdamW 状态即需 ~84GB 以上显存，远超一张 RTX 4090（共 24GB）的容量与算力
+- **ICML Oral** ｜ Training-Free Bayesian Filtering with Generative Emulators
+  - 理由：核心真实世界实验用预训练的 GenCast 大气扩散模拟器做数据同化：状态维 O(1e6)、256 个粒子、30 步同化，每步最优提议采样需在 32 步 DDIM 反向扩散中逐步对去噪器求导（似然 score + 线性求解），作者明确致谢 Wallonia Tier-1 超算 Lucia 与 NVIDIA 学术资助，并在附录 F 讨论其内存开销——属集群级算力，远超一张 RTX 4090；Lorenz'63 与 128×128 Navier-Stokes 两个自训模型部分则单卡可做
+- **ICML Oral** ｜ On the Role of Computation in Reinforcement Learning
+  - 理由：主实验 boxpick 基准按官方设定训练 5 亿环境步、1024 并行环境（DQN），作者致谢明确「substantially performed using Princeton Research Computing + NVIDIA A100-SXM4-80GB GPU 与波兰 PLGrid HPC 集群」；lightsout/OGBench 规模较小但整体属集群级强化学习训练，超出一张 4090 可承担范围，命中②远超单张 4090 算力（集群）
+- **ICML Oral** ｜ The Signal is in the Steps: Local Scoring for Reasoning Data Selection
+  - 理由：学生模型包含 Qwen2.5-32B-Instruct 的全参 SFT（LLaMA Factory，5–15 epochs、lr 1e-5/5e-6，全文未使用 LoRA，附录 B.1/C.9），教师池含 DeepSeek-R1、QwQ-32B、Qwen3-32B 的批量推理生成，训练与评测动用 4×A100（附录 B.4）；属于「≥7B 全参微调 + 多卡集群」，远超一张 RTX 4090。方法内核（步骤切分 + 局部窗口对数概率打分）本身极轻，可在小模型上裁剪复现。
+- **ICML Oral** ｜ Transforming Weather Data from Pixel to Latent Space
+  - 理由：WLA 按变量组分别训练 16 层编码器 + 32 层解码器的 VAEformer，训练配置为 4×A100 × 500K steps（附录 A.1.2），并基于 ERA5 233TB 训练段（全量 244.34 TB）构建数据集；论文 Impact Statement 自承开发/训练能耗巨大。4×A100 集群与 244TB 级数据远超一张 RTX 4090 预算；小规模裁剪版（单变量子集 + 小码本）仍可在双卡复现方法内核。
+- **ICML Oral** ｜ SpatioLM: Towards General Physical Spatial Intelligence in Vision-Language Models
+  - 理由：全部模型在 64 张 NVIDIA H200 GPU 上训练（空间感知 600 epochs + 空间理解 2 epochs，§4.1），训练语料为 7 个 3D 数据集共 20.9K 场景的深度任务 + VSI-590K/ScanQA/SQA3D 共 643K QA，并使用 Depth Anything V3 伪标签蒸馏；64×H200 集群与海量 3D 语料远超一张 RTX 4090，属典型大算力工作（0.3B 参数的高效模块设计不能掩盖训练规模）。伪标签来自开源教师模型，无闭源 API 依赖。
+- **ICML Spotlight** ｜ Demystifying Entropy Control in LLM RL Training: Theoretical Analysis and Dynamic Scheduling
+  - 理由：主实验包含 Qwen2.5-Math-7B 的 500 步 GRPO 全参强化微调（DAPO17k，8 rollouts/prompt），原文在 **4×NVIDIA A6000** 上完成；Countdown 相关性验证也用 Qwen2.5-3B 在 **4×L40** 上训 300 步。全参 RL 微调需要同时容纳策略、参考模型、梯度/优化器状态与 vLLM rollout 引擎的 KV 缓存，4×A6000(192GB) 的配置远超一张 4090(共 24GB) 的预算；即便退到 QLoRA，7B+rollout 也难以在双卡上完整复现
+- **ICML Spotlight** ｜ Eigenvectors of Experts are Training-free Non-collapsing Routers
+  - 理由：方法本身免训练、极轻量，但**主实验的模型推理远超一张 4090**：GPT-OSS-120B 权重约 217.6 GB（剪枝后 164.2 GB），原文明确在 **2×H200** 上运行；Qwen-MoE-7B 与 DeepSeekMoE-16B 用 **2×H100**，OLMoE-7B 与 CLIP-MoE 用单张 **H100**。120B 级别推理需要集群级显存（数百 GB），4090（共 24 GB）无法承载；即便只复现较小的 7–16B 子集也需多张大显存卡。无闭源 API、无人工标注、非交叉学科
+- **ICML Spotlight** ｜ Recovering Policy-Induced Errors: Benchmarking and Trajectory Synthesis for Robust GUI Agents
+  - 理由：论文命中多项门槛，以最硬的算力为准判 B-大算力——RoTS-7B 在 **64 张 NVIDIA A100**、RoTS-32B 在 **128 张 A100** 上做一轮全参 SFT（global batch 512、ZeRO-3、序列长 32768），在线轨迹合成还需 **32×A100** 部署开源策略并跑 120 路并行云桌面环境；同时命中①闭源 API（experience-informed reflector、recovery actor、progress/reflection critic 均为 Qwen3-VL-Plus，最终奖励判定用 Qwen-Max，全部经官方 API）与③人类专家（GUI-RobustEval 的根因定位/11 类错误标注/深度标注/前缀回放核验均由 annotator 完成，另有人机一致性研究）。一张 RTX 4090 无法承载其训练与在线合成规模
+- **ICML Spotlight** ｜ Training Diffusion Language Models for Black-Box Optimization
+  - 理由：从 LLADA-8B-INSTRUCT 出发对 8B 扩散语言模型做 DA+SFT+RL 全参后训练（PagedAdamW8bit、bf16、单张 H100 80GB、8 个随机种子 × 多任务），命中「≥7B 全参微调」红线；一张 4090 无法承载该量级的完整流水线
+- **ICML Spotlight** ｜ Learning to Discover at Test Time
+  - 理由：测试时策略为 OpenAI gpt-oss-120b（120B），在 Tinker 云服务上做 50 步 × 512 rollouts 的 LoRA rank-32 在线 RL（约 $500/问题），评估依赖 Modal 远程 H100/A100/B200/MI300X 与 AtCoder/OpenProblems 等外部平台；120B 权重远超一张 4090（共 24GB）的承载能力，且核心结果由 GPUMode 组织者/领域专家复核背书
+- **ICML Spotlight** ｜ Decomposed On-Policy Distillation for Vision-Language Reasoning: Steering Gradients for Visual Grounding
+  - 理由：蒸馏管线的教师是 Qwen3-VL-8B-Instruct 经 GRPO 全参微调（视觉编码器不冻结）得到的 8B VLM，实验在单节点 8×A100 80GB 上完成，命中「≥7B 全参微调」红线；学生端虽仅 2B/4B，但完整复现必须先复现 8B 教师的 RL 训练
+- **ICML Spotlight** ｜ Balancing Understanding and Generation in Discrete Diffusion Models
+  - 理由：方法主实验全部在 8×H800 集群上完成（语言模型 1M 步、ImageNet 500k 步），并将 LLaDA-8B 做 600 步 XDLM 持续预训练，单张 4090 无法承担；此外 Table 5 的 LLM-as-judge 评测使用闭源 GPT-5.2 API（命中条件①，但仅为辅助评测）。小规模复现（12 层 DiT / hidden 768 / LM1B）本身可在单卡内完成
+- **ICML Spotlight** ｜ Beyond Log Likelihood: Probability-Based Objectives for Supervised Fine-Tuning across the Model Capability Continuum
+  - 理由：实验对 LLaMA-3.1-8B / Qwen2.5-7B/14B/32B 等 ≥7B 开源模型做全参 SFT，且全部训练在 2×H200 单节点上完成（论文明示），远超一张 RTX 4090 预算；但结论与代码完全开源，可在小模型上做廉价验证
+- **ICML Spotlight** ｜ Ratio-Variance Regularized Policy Optimization
+  - 理由：命中降级条件②——论文在 7 个 LLM 规模（含 Pangu-7B、Qwen3-8B 等 7–8B 模型）上做全参 RL 后训练（GRPO/PPO 式策略优化），实验在「华为昇腾 Atlas A3 节点集群」上完成，单迭代耗时 1B 约 250–400 s、7–8B 约 600–700 s（附录 E），远超一张 RTX 4090 可承担的显存与吞吐；机器人控制部分虽轻量，但核心 LLM 结果无法在消费级双卡复现
+- **ICML Spotlight** ｜ FlashOptim: Memory Efficient Optimizers for Large-Scale Training
+  - 理由：核心实验含 Llama-3.1-8B 全参数微调（FSDP + 8×H100，峰值 175→113 GiB）与 ImageNet ResNet-50 分布式训练、GPT-2 10B token 预训练，主结果依赖集群级算力，命中条件②（≥7B 全参微调 + 集群）；方法机制本身可在小规模复现
+- **ICML Spotlight** ｜ LiftQuant: Continuous Bit-Width Control for Pareto-Optimal LLM Deployment
+  - 理由：实验横跨 Llama/Qwen 家族 7B–70B，端到端微调 70B 量化模型用单张 80GB A100，主结果为 70B@2.4bit 填满 24GB GPU / 32B@2.5bit 等部署评估，4090（24GB）无法承载其训练与评估规模，命中条件②
+- **ICML Spotlight** ｜ Advancing LLM Reasoning with Natural Language and Numerical Feedback
+  - 理由：论文核心是对 Qwen2.5-7B-Base / Qwen3-8B / Qwen2.5-Math-7B-Base 等 ≥7B 模型做在线 RL（GRPO/Critique-GRPO）全参数微调，作者自报在单张 NVIDIA A800（约 240–315 GPU·小时）上训 300 步，并扩展到 Qwen3-32B；两张 24GB 的 RTX 4090 无法承载该量级的全参 RL（权重+梯度+Adam 状态远超显存），命中「≥7B 全参微调」判据。GPT-4o 仅作为可选 critique 模型出现在鲁棒性实验中，主结果用规则奖励与模型自 critique，不构成对闭源 API 的核心依赖
+- **ICML Spotlight** ｜ Towards Sub-second Biological Foundation Model Infrastructure: A Quantized Consistency Diffusion Framework for Molecular Docking
+  - 理由：论文的扩散预训练在 8 张 NVIDIA H20 GPU 的集群上完成（200k 全局步约 60 小时，另加 100k 步 PCR 微调），属于批次判据中明确列举的「集群」级训练；模型虽为紧凑的 MSA-free co-folding（非 ≥7B LLM），但一张 RTX 4090 无法复现其 8 卡 FP32+TF32、每卡 batch=1 complex + 48 视角扩散批的训练规模。数据为公开 PDBBind2020，无闭源 API / 人类专家 / 交叉学科设备依赖
+- **ICML Spotlight** ｜ Context Distillation Retains Post-Training Capabilities in Continually Trained LMs
+  - 理由：在 Qwen2.5-7B、Llama3.1-8B、Qwen3-8B 上做 FP32 全参数持续微调（1 epoch，batch 1），7–8B 全参微调 + 双模型（冻结 teacher + 可训练 student）前向显存需求远超一张 4090 预算；另用 GPT-5 生成 BioASQ 干扰项属轻微闭源 API 使用但仅为评测构造
+- **ICML Spotlight** ｜ Thinking in Flow: A Dissipative Stabilization Operator for Robust Autoregressive Reasoning
+  - 理由：训练硬件为 8 × NVIDIA RTX 4090（论文 Table 15），且对 Llama-3.1-8B / Qwen3-4B 等做「冻结底座预训控制器 + 联合全参微调」两阶段训练，8B 全参微调 + 8 卡并行远超一张 4090 预算，命中规则②
+- **ICML Spotlight** ｜ From Poisoned to Aware: Fostering Backdoor Self-Awareness in LLMs
+  - 理由：全部实验在 8 × NVIDIA A100 40GB 集群上完成（SFT/R-SFT 用 DeepSpeed ZeRO-3，GRPO 强化学习 10 epochs），属规则②的集群算力；另 §4 复现 GPT-4o 投毒时使用 OpenAI Fine-Tuning API（闭源 API 依赖，非主实验但确实存在）
+- **ICML Spotlight** ｜ Self-Distillation Enables Continual Learning
+  - 理由：全部主实验对 Qwen2.5-7B-Instruct 做单卡 H200 全参数微调（附录 B），并含 Olmo-3-7B-Think 与 14B 规模扩展；SDFT 相对 SFT 约 2.5× FLOPs / 4× wall-clock，超出「一张 4090」的常规预算；另演示数据与评估使用 GPT-4o/GPT-5-mini 等闭源 API 作为次要依赖
+- **ICML Spotlight** ｜ Multimodal Latent Language Modeling with Next-Token Diffusion
+  - 理由：典型大规模生成式预训练工作：图像生成从 479M 扩展到 1.82B/3.68B 模型、256→384 分辨率（Fig.4、Table 2），多模态 LLM 1.3B backbone 训练 200B tokens（50k steps × 4M token batch），TTS 用 ~300M backbone + Libriheavy 5万小时语音；均需多卡集群，远超一张 4090 预算
+- **ICML Spotlight** ｜ Hista and Numca: Estimate State Value Effectively for Large Language Model Reinforcement Learning
+  - 理由：命中红线②：主实验矩阵用 DAPO/CSIPO/GSPO 对 Qwen2.5-7B/14B、Qwen3-4B/8B 做全参数 RL 后训练（14B 全参 RL 至少需 ~112GB 权重+优化器状态，须多卡集群），远超一张 RTX 4090（24GB）；核心方法本身可在 0.5B–3B 上验证，但完整复现该论文表 5/6/8 的大模型结果必须上大算力
+- **ICML Spotlight** ｜ STAR-KV: Low-Rank KV Cache Compression via Soft Thresholding for Adaptive Rank Control
+  - 理由：命中判据②——论文方法虽然本身是后训练压缩，但其校准阶段是对 7B–13B 模型做**全参数**训练（附录 A.3：AdamW 对"所有模型参数"用 lr=2e-5、α 阈值用 1e-2；损失为蒸馏 KL + 压缩损失），硬件为两张 NVIDIA RTX PRO 6000（96GB×2），一个 epoch 约 6 GPU 小时；LLaMA-2-13B 等更大模型的训练与长序列（8192 token）配置远超一张 RTX 4090（24GB×2）的显存/算力预算，原样复现受限。评测无闭源 API、无人类专家，但"≥7B 全参微调"这一条已足以判 B
+- **ICML Spotlight** ｜ End-to-End Compression for Tabular Foundation Models
+  - 理由：命中红线②：TACO 的预训练明确使用「分布式训练 across 8 NVIDIA H100 GPUs with 95 GB VRAM each，Pretraining took approximately 20 days」，并叠加两轮更长上下文 continuation（序列长度 40k–60k 行）与真实数据适配阶段；这是典型的集群级大规模元学习预训练（80K 步、global batch 1024、约 82M 合成数据集），远超一张 4090。模型本身虽小（compressor+predictor 各约 7M 参数），但复现主实验所需的预训练规模构成核心依赖
+- **ICML Spotlight** ｜ VideoFlexTok: Flexible-Length Coarse-to-Fine Video Tokenization
+  - 理由：命中红线②：论文的量化评测依赖大规模生成模型训练——Tokenizer 训练 token 量 100B–400B，自回归下游模型从 400M 扫到 5.2B 参数、按 Chinchilla 规则（D≈20N）联合放大训练 token，FLOPs 扫描区间 1.6×10²⁰–5×10²¹；系统级对比在 Kinetics-600 上训练 2.2B AR 模型 164B tokens、长视频模型 3.2B 约 10²¹ FLOPs。这远超一张 4090 可承担的预算，属于大规模生成式预训练/多规格 sweep
+- **ICML Spotlight** ｜ End-to-End Autoregressive Image Generation with 1D Semantic Tokenizer
+  - 理由：训练预算为 8×H100、batch 256、ImageNet-1K 400 epoch（约 2M 迭代），模型从 93M 到合计约 1B 参数（tokenizer 388M + AR 644M，峰值显存 57GB/卡）；属于集群级大规模生成模型预训练，远超一张 RTX 4090（共 24GB）的容量与算力，方法组件可在小模型上验证但论文的核心 SOTA 结果（gFID 1.48）完全绑定该规模
+- **ICML Spotlight** ｜ Towards Pareto-Optimal Tool-Integrated Agents with Pareto Ranking Policy Optimization
+  - 理由：主实验对 Qwen2.5-Math-7B / Qwen2.5-7B-Base 做 GRPO 全参数在线 RL 微调（batch 1024 × 每 prompt 8 rollout，DAPO 策略，多 epoch），7B 全参 RL 的权重+参考模型+优化器状态与 rollout 生成显存远超一张 RTX 4090（共 24GB）；虽另有 1.5B/3B 档可在单卡复现部分结论，但论文核心的 accuracy-efficiency 权衡表由 7B 支撑
+- **ICML Spotlight** ｜ Walrus: A Cross-domain Foundation Model for Continuum Dynamics
+  - 理由：1.3B 参数 Transformer 基础模型在 96 张 NVIDIA H100 上预训练约 40 万步（约 38M micro-batch），属典型集群级大规模预训练，远超一张 RTX 4090 预算；虽使用公开物理仿真数据集（The Well / FlowBench 等）、无闭源 API、无人类专家标注，但算力门槛本身即触发降级条件②
+- **ICML Spotlight** ｜ The Value of Variance: Mitigating Debate Collapse in Multi-Agent Systems via Uncertainty-Driven Policy Optimization
+  - 理由：附录 A.1：对 5 个 LLM（Llama-4-Scout、Qwen-3-8B、Gemma-3n-E4B、Mixtral-8x7B≈47B MoE、Phi-4）做多智能体辩论策略微调，10 epochs、每步 32 条轨迹，训练在 8 张 NVIDIA A100 上完成；同时命中「≥7B 全参微调」与「多卡集群」两条标准，远超一张 RTX 4090 的预算
+- **ICML Spotlight** ｜ What Do Agents Learn from Trajectory-SFT: Semantics or Interfaces?
+  - 理由：核心实证依赖 ≥7B 全参微调：轨迹 SFT 实验以 Qwen3-8B 为基础做全参数微调（DeepSpeed ZeRO-3、bf16、多 GPU、Adam，lr=1e-5），并评测 AgentLM-70B/14B 等梯度；一张 RTX 4090（共 24GB）无法承载 8B 全参 SFT 的权重+优化器状态。评测另用 GPT-3.5/GPT-4o-mini/GPT-5-mini 作为闭源对照基线（非方法核心依赖）；接口同义映射经多名专家交叉审定
+- **ICML Spotlight** ｜ Safety Alignment of LMs via Non-cooperative Games
+  - 理由：命中②——对 Qwen2.5-7B / Llama3.1-8B 做全参数 DPO/IPO-MD 对抗训练，全部实验在 16 张 NVIDIA H200（8 卡 rollout + 8 卡 trainer）上运行、每次训练 48 小时上限（或 1000 步），judge 为 Llama-3.3-70B-Abliterated / Qwen2.5-32B，远超一张 RTX 4090；评测侧另用 GPT-4o 作安全裁判（闭源 API 依赖，次要）；数据为公开 WildJailbreak，无人类专家标注/交叉学科设备
+- **ICML Spotlight** ｜ VectorWorld: Efficient Streaming World Model via Diffusion Flow on Vector Graphs
+  - 理由：命中②——论文在 NVIDIA H20 GPU 上训练：运动感知 VAE（6 万步）与 MeanFlow 潜在生成器（10 万步）各用 8 卡 DDP、∆Sim（1 万步）用 4 卡 DDP，消融表以「8×H20 GPU 小时」计量（标准流匹配 320 GPU·时、MeanFlow +50%），属多卡集群级训练，远超一张 RTX 4090；推理侧单 H20 实测 1 步采样 ≈5.6ms/候选。数据为公开的 Waymo Open Motion 与 nuPlan，无闭源 API、无人类专家、无交叉学科设备
+- **ICML Spotlight** ｜ Learning Structured Reasoning via Tractable Trajectory Control
+  - 理由：核心实验包含对 Qwen3-8B-Base 与 Qwen2.5-VL-7B-Instruct 的**全参数 GRPO 强化学习微调**（§4、附录 A），DAPO/OpenVLThinker 设置下 8B 全参 RL 训练+rollout 远超一张 4090（24GB）承载；rollout 基准也直接用 H100。但方法本身无需预训练，Qwen3-1.7B 设定可在 4090 复现，属「框架可做、 headline 规模受限」
+- **ICML Spotlight** ｜ T$^2$PO: Uncertainty-Guided Exploration Control for Stable Multi-Turn Agentic Reinforcement Learning
+  - 理由：命中②远超单张4090算力：实验明确在 8 × NVIDIA H100（单节点集群）上完成，基座为 Qwen3-4B/8B 的**全参数** RL 后训练（RFT + 200/150/250 epoch 的多轮 GRPO/GiGPO 类策略优化），依赖 vLLM 高吞吐 rollout 引擎；8B 全参多轮 RL 与 8 卡集群已超出一张 RTX 4090 的可承受范围
+- **ICML Spotlight** ｜ FlexRank: Nested Low-Rank Knowledge Decomposition for Adaptive Model Deployment
+  - 理由：命中判据②——主实验对 Llama-3.1-8B 与 DINOv3 ViT-7B/16 做全秩因子化共享权重的知识固化蒸馏（FineWebEdu 5B tokens、约 10k 步），属「≥7B 全参微调」量级且致谢 hpc@polito/CINECA 高性能计算资源，远超单张 4090；但方法本身可下放到 GPT-2/Llama-3.2-1B 小模型低成本复现
+- **ICML Spotlight** ｜ Attribution-Guided and Coverage-Maximized Pruning for Structural MoE Compression
+  - 理由：实验对象为 DeepSeek-MoE-16B / DeepSeek-V2-Lite / Qwen1.5-MoE-A2.7B / Qwen3-30B-A3B 等 14–30B 参数 MoE；剪枝校准需在约 3M token 上对完整模型做梯度反传，微调阶段明确使用 4×H20 GPU 集群（Qwen3-30B-A3B 训练 48 GPU 小时），且 BF16 全量权重约 61GB，超出一张 4090 的 48GB 显存——命中「远超单张 4090 算力（≥7B 大模型 + 集群）」条件
+- **ICML Spotlight** ｜ Large-Scale Terminal Agentic Trajectory Generation from Dockerized Environments
+  - 理由：命中②远超一张 4090 算力：数据管线需对约 90 万 GitHub 仓库做评分/构建 32K Docker 镜像，轨迹滚动使用 Qwen3-Coder-480B（480B MoE）在 Terminus-2 上采样上万次 episode，最终训练为 Qwen2.5-Coder-7B/14B/32B 的 Megatron-LM 全参多轮 SFT（seq 65536、global batch 16），32B 全参微调 + 480B rollout 远超单节点双卡预算；另含少量人工实例质量评估（§3.3）与 GPT-5.1 充当 LLM-verified 对照基线（辅助分析，非方法核心依赖）
+- **ICML Spotlight** ｜ LaST0: Latent Spatio-Temporal Chain-of-Thought for Robotic Vision-Language-Action Model
+  - 理由：LaST0-3.3B 基于 Janus-Pro/DeepSeek-LLM 1.5B 初始化，在 40 万条轨迹（28M 帧）上做大规模预训练 + 下游 SFT，训练使用 8×NVIDIA A800（DeepSpeed ZeRO-1），远超一张 RTX 4090 预算；仅推理可在单张 4090 上完成（15.4 Hz），但复现训练需集群级算力
+- **ICML Spotlight** ｜ How RL Unlocks the Aha Moment in Geometric Interleaved Reasoning
+  - 理由：Faire 从 Qwen3-VL-8B 初始化，SFT 在「单节点 8 卡 GPU」上以 DeepSpeed ZeRO-2 全参微调，随后用 GRPO + vLLM 采样做 RL 后训练，命中规则②「≥7B 全参微调/集群」；此外数据由 Gemini 2.5 约束合成并经过专家人工筛查（①③也有嫌疑），且作者声明模型与数据集不公开，复现门槛高
+- **ICML Spotlight** ｜ MEnvAgent: Scalable Polyglot Environment Construction for Verifiable Software Engineering
+  - 理由：下游学生模型微调用 Megatron-LM 三维并行（TP/PP/EP=8 + 序列并行 + 全激活重算）部署在 NVIDIA H800 GPU 上，涵盖最大 32B（Qwen2.5-Coder-32B）与 MoE 30B 模型，属集群级算力，命中规则②；同时环境构造主实验以闭源 Gemini-3-Flash 与闭源 Claude-4.5-Sonnet 作为推理/专家模型（①也成立），且 1000 个任务的 Docker 构建耗时以数千秒计，远超一张 RTX 4090 预算
+- **ICML Spotlight** ｜ DreamDojo: A Real-Time Robot World Model from Large-Scale Human Videos
+  - 理由：命中②远超单张4090算力——世界模型为 Cosmos-Predict2.5 初始化的 2B/14B 扩散模型，预训练 140k 步用 256 张 H100、后训练 128 张 H100、蒸馏 64 张 H100；另含 12 名志愿者的人类偏好评估（③），真机策略评估依赖 GR-1/G1/AgiBot 硬件
+- **ICML Spotlight** ｜ Scalable Option Learning in High-Throughput Environments
+  - 理由：论文主结果是「在 NetHack 上训练 300 亿帧、约两周」的层级 RL，吞吐对比基线为 HIRO 55 步/秒、Option-Critic 75 步/秒、SOL 43,000 步/秒（Sample Factory 多 actor + GPU learner 并行）；即便 MiniHack/Mujoco 实验规模较小，本文的核心贡献（大规模层级 RL 的可扩展性与 30B 帧下的 scaling trend）远超一张 4090 可承载的范围，属集群级训练；此外 SOL+Motif 变体依赖 LLM 合成奖励
+- **NeurIPS Oral** ｜ LatentUM: Unleashing the Potential of Interleaved Cross-Modal Reasoning via a Latent-Space Unified Model
+  - 理由：核心生成分支预训练耗时约 4 天 × 64 张 NVIDIA H100，像素解码器再训练约 2 天 × 32 张 H100，且基于 InternVL3.5-4B（生成分支 36.33 亿参数），远超一张 RTX 4090 的算力预算，属集群级大规模训练
+- **NeurIPS Oral** ｜ Thinking with Images as Continuous Actions: Numerical Visual Chain-of-Thought
+  - 理由：RL 阶段基于 Qwen2.5-VL-7B 用 GRPO 训练 80 iterations、batch 256、group size 16，明确使用 32 张 A100 GPU；7B 模型 + 集群 + GRPO rollout 远超一张 RTX 4090 预算。SFT 阶段（LLaVA 单 epoch、batch 128）规模相对可控，但核心结论同时依赖 SFT 与 RL 两部分，其中 RL 为集群级训练
+- **NeurIPS Oral** ｜ BEAST3D: Animal behavioral analysis and neural encoding from multi-view video via Gaussian splatting
+  - 理由：作者自述「单数据集预训练约需 8 张 A100 训练 32 小时」（正文 Conclusion 明确称 out of reach for many labs），且四个数据集分别训练；属于集群级算力需求，远超一张 RTX 4090 的预算范围（虽推理可在单卡完成、下游姿态头训练很小）
+- **NeurIPS Oral** ｜ Déjà View: Looping Transformers for Multi-View 3D Reconstruction
+  - 理由：训练使用 128 张 H100 GPU、混合 29 个公开数据集、200K+40K 迭代，并建立在 DINOv2 ViT-B 大规模预训练骨干之上；远超单张/一张 4090 的预算，命中②集群算力
+- **NeurIPS Oral** ｜ LittleLearner: Language Models Under Pedagogically-Controlled Knowledge Exposure
+  - 理由：命中②：5B 参数 Qwen3-dense 在自建 88B token 的 K–5 语料上从零预训练，使用 8 张 NVIDIA B200 训练 100 小时（约 800 B200·时），另训 0.6B/1.3B 版本与 SFT+GRPO 后训练，属典型大规模预训练，远超一张 RTX 4090；数据过滤管线与冷启动数据重写依赖 Gemini Flash / Gemini 3 Flash 闭源接口（属可替代的次要依赖）；评测全部为公开基准自动指标，无人类专家评估、非交叉学科
+- **NeurIPS Oral** ｜ Fractional State Space Transition for Long Sequence Modeling
+  - 理由：命中②：核心结论建立在从零预训练 1.3B 参数语言模型、100B token FineWeb-Edu 语料、2 个计算节点 × 每节点 8 张 80GB 加速卡（共 16 卡）、每模型约 4–5 天的规模上，属规则明确列举的「大规模预训练 / 集群」场景，远超一张 RTX 4090；合成小模型实验与 DNA 7M 实验本身很轻，评测为 NIAH/LongBench/LM Harness 等公开自动指标，无闭源 API、无人类专家评估、非交叉学科
+- **NeurIPS Spotlight** ｜ PGGT-Loc: Primitive-Grounded Geometry Transformer for Feed-Forward Camera Localization
+  - 理由：训练为大规模跨模态 transformer：DINOv2 ViT-Large 冻结编码器 + 双分支各 12 层 transformer + DPT，40 万 query-map 对、batch 128、bfloat16、125K 迭代，论文明确"requires ∼2 days on 8×H20 GPUs"，属典型集群级大模型训练，远超一张 RTX 4090 的预算
+- **NeurIPS Spotlight** ｜ Revisiting Embodied Chain-of-Thought for Generalizable Robot Manipulation
+  - 理由：骨干为 Qwen3-VL-4B + DiT 扩散动作头，在自建 97.9 万条轨迹/2.59 亿样本的 ECoT 语料上做大规模预训练；真机微调明确"8 NVIDIA A100 GPUs、per-GPU batch 16、20,000 steps"，属典型集群级 VLA 预训练，远超一张 RTX 4090 预算
+- **NeurIPS Spotlight** ｜ Breaking the Uniformity Trap: Scaling Video Diffusion Model via SplitMoE
+  - 理由：视频扩散 MoE 研究：在 Wan 2.2（总参 27B、激活 14B）上做 80k 步 upcycle 微调，每层 100 个路由专家，训练需多卡分布式（训练 6.84s/it）；远超一张 4090 预算，命中「≥7B 全参微调/集群」条款
+- **NeurIPS Spotlight** ｜ L2P: Unlocking Latent Potential for Pixel Generation
+  - 理由：以 Z-Image 这一大型 DiT（hidden 3840、30 层、约数十亿参数）为源模型做迁移，论文明确「仅用 8 GPUs」训练并批量合成数万张训练图；即使冻结中间层，显存/吞吐需求也远超一张 4090（约 48GB 显存）的预算，属集群规模，但方法思想可在小规模等价验证
+- **NeurIPS Spotlight** ｜ What kills v-prediction? A Patch-wise PCA Perspective on Pixel-Space Flow Matching
+  - 理由：主实验在 ImageNet 256×256 上训练 RiT-B/L/H（最大 979M 参数）480–600 epoch，作者致谢使用 A800 GPU，属集群级训练；分析性小实验（JiT-B 132M、250K 步）虽可在 4090 复现，但论文主体结论依赖大规模训练，超出一张 4090 预算
+- **NeurIPS Spotlight** ｜ AdaCodec: A Predictive Visual Code for Video MLLMs
+  - 理由：基座为开源 Qwen3-VL-8B，但 Stage 2 冻结全部视觉模块、仅更新 8B 语言模型做全参数多模态对齐，训练用 64 张 H800、约 12 天，命中「≥7B 全参微调 / 集群」判据；推理侧单卡可跑，但复现其训练规模远超一张 RTX 4090
+- **NeurIPS Spotlight** ｜ Backtracking with Linear-in-Depth Search-Space Growth: Width-Limited Tree Search for Large Language Models
+  - 理由：方法本身免训练、可在开源 Qwen3-8B/14B 上做推理期搜索，但附录明确「使用 80GB A100 GPU 做推理、全部实验累计约 7500 GPU 小时」，属于集群级算力量级，远超一张 RTX 4090 预算；无闭源 API 依赖
+- **NeurIPS Spotlight** ｜ Point4D: Long-range 4D Motion Reconstruction
+  - 理由：编码器+几何头从 Depth Anything 3 预训练权重初始化，训练在 8 张 H100 GPU 上跑 150 epochs（附录 A），属多卡集群级训练，远超一张 RTX 4090 预算；推理侧才为单卡轻量
+- **NeurIPS Spotlight** ｜ Closed Loop Dynamic Driving Data Mixture for Real-Synthetic Co-Training
+  - 理由：闭环数据引擎的每一轮都要在 8×NVIDIA A800 上从头重训 TransFuser/DiffusionDrive 规划器（各 100 epoch、总 batch 512），共 5 轮以上训练-评估循环，属于多卡集群级训练开销，远超一张 RTX 4090 预算
+- **NeurIPS Spotlight** ｜ TagBO: LLM-Driven Task-Aware Graph Bayesian Optimization for Scientific Discovery
+  - 理由：主实验使用 Intern S1 241B Thinking 作为 LLM 特征提取器，且论文明确「All experiments were conducted using 4 NVIDIA H200 GPUs」；241B 推理即便量化也远超一张 RTX 4090 的 48GB 显存预算，属集群级开销。但方法核心（排名矩阵→图融合→GP-BO）本身是轻量的，论文消融显示 Qwen3-4B/8B、Llama-3.2-3B 等小模型同样有效，可降级到消费级单卡复现
+- **NeurIPS Spotlight** ｜ FETTUCCINE: Fast and efficient brain-to-text decoding on mobile devices
+  - 理由：论文自报复现主结果约需 670 GPU 小时，全部模型在 A40/H100 内部集群上训练（附录 N），属集群级开销，远超一张 RTX 4090 的预算；且训练数据来自颅内微电极植入人类被试的临床记录（brain-to-text 2024/2025 挑战赛公开数据），进一步构成交叉学科专门数据的依赖。模型本身为 Whisper/Parakeet（≤815M）+LoRA 适配，开源可下载，若只复刻个别变体仍可降配进行
+- **NeurIPS Spotlight** ｜ Few-Step Cofolding with All-Atom Flow Maps
+  - 理由：蒸馏训练 DECAF 学生头需在 64×H200 GPU 上跑 100 epochs × 每 epoch 51,200 样本（有效 batch 128、diffusion multiplicity 16），属于明确的集群级算力，远超一张 RTX 4090 预算；推理评测虽只需单张 A100-80GB，但复现核心贡献必须依赖大规模预训练/蒸馏基础设施
+- **NeurIPS Spotlight** ｜ From Next-Token to Next-Block: A Principled Adaptation Path for Diffusion LLMs
+  - 理由：命中②远超单张 4090 算力：NBDIFF-7B 适配阶段共 84,000 步、每步处理约 8M token（序列 8K×全局 batch 1024），累计约 700B token，另有 32K 长上下文阶段约 100B token 与 10B-token SFT；全局 batch 1024、8K–32K 序列的训练需在多卡上切分，属大规模训练作业，远超一张 4090 的预算，故改为 B-大算力
+- **NeurIPS Spotlight** ｜ Fast-WAM: Do World Action Models Need Test-time Future Imagination?
+  - 理由：命中②远超单张 4090 算力：模型总参数 6B（Wan2.2-5B 视频主干 + 1B 动作专家），以共享注意力 MoT 联合训练视频与动作两条流匹配目标，LIBERO 20k / RoboTwin 30k 步并对比多个变体；6B 全参微调的权重+梯度+Adam 状态内存远超单卡 24GB（70GB 量级），需多卡训练；真实世界部分另需 Galaxea R1 Lite 机械臂平台与 60 小时遥操作数据采集，远超一张 4090 的可承接范围，故改为 B-大算力
+- **NeurIPS Spotlight** ｜ Rethinking LLM Fine-Tuning via Weight Space Reparameterization: Preserving Safety during Downstream Adaptation
+  - 理由：核心方法是 7B–13B 模型的全参数微调——Llama-2-7B/13B-Chat、Llama-3.1-8B、Qwen-2.5-7B、Gemma-2-9B，附录 A/B 明示在单张 180GB NVIDIA B200 上训练，Llama-2-7B 全参 3 epoch 峰值显存 96GB，命中「≥7B 全参微调」；一张 4090（24GB）无法承载同规模全参训练。附带说明：评测用 AdvBench/HarmBench/WildGuard 自动指标，无闭源 API 与人工专家环节，代码开源（github.com/min-seong-kim/WSR-Tune），LoRA 变体可在 4090 预算内做降级复现
+- **NeurIPS Spotlight** ｜ Spherical Flows for Sampling Categorical Data
+  - 理由：模型本体很小（28.6–93M），但主体实验是在多卡节点上完成的长时间从头训练：LM1B 用 2×H200 约 2 天（自条件版 4×H200）、TinyGSM 用 4×A100 约 2 天、OpenWebText 用 4×H200 约 10 天，且均为 100 万步（batch 512×L），属于集群级训练规模，完整复现远超一张 4090；Sudoku 实验单张 RTX 6000 Ada 可复现，构成机制验证级的降级入口。无闭源 API、无人类专家、公开数据集
+- **NeurIPS Spotlight** ｜ Exact Flow Linear Attention: Exact Solution from Continuous-Time Dynamics
+  - 理由：核心语言模型实验在 8 张 NVIDIA A100 80GB 上完成，涵盖 340M 模型 8B token 与 1.3B 模型 50B token 的从零预训练，属集群级小规模预训练，完整复现超出一张 4090 的合理预算；缓解因素：方法本体是免参数的即插即用更新式，sMNIST/MAD/消融等机制性验证只需极小算力，且 340M 档在减 token 后双 4090 数天可跑。代码开源（github.com/declare-lab/EFLA），无闭源 API、无人类专家环节
+- **NeurIPS Spotlight** ｜ MegaStyle: Constructing Diverse and Scalable Style Dataset via Consistent Text-to-Image Style Mapping
+  - 理由：命中②远超一张 4090 的算力——核心资产 MegaStyle-1.4M 由 Qwen-Image 对 170K 风格提示 × 400K 内容提示组合批量合成 140 万张风格图（每条 40 步 FlowMatch），前置还要用 Qwen3-VL-30B-A3B 给 400 万张收集图像批量打风格/内容字幕，属集群级数据生产；风格迁移模型 MegaStyle-FLUX 在 FLUX.1-dev（12B DiT）上做 LoRA rank=128、batch=8、512²、30k 步训练，也超出单张 4090 的常规预算。同时命中③：主表 Table 3 的 Human Style / Human Text 两列来自 20 个任务、30+ 志愿者的用户研究排序打分。无闭源 API（Qwen-Image/Qwen3-VL/FLUX/SigLIP 全开源），不属交叉学科专门数据
+- **NeurIPS Spotlight** ｜ Requential Coding: Pushing the Limits of Model Compression with Self-Generated Training Data
+  - 理由：命中②远超一张 4090 的算力——论文主实验为自训练 GPT-2 架构模型的大规模预训练：FineWeb 扫描宽度至 2752（约 1B 参数）并用 20B 真实 token 训练，OpenWebText/CIFAR-5M 扫描至 247M 参数 × 5B token，集成实验 8×77M 成员，代码长度评估本身约 2.33× 普通训练开销，作者使用 Google TPU Research Cloud 集群完成；其核心「十亿参数级 LLM 泛化界」主张绑定该规模，RTX 4090 无论显存还是吞吐都无法承接。无闭源 API（GPT-2 架构 + OpenWebText/FineWeb/CIFAR 全公开）、无人类标注/专家评估、不属交叉学科数据；方法机制本身可在 1.7M–10M 小模型上做降配验证
+- **NeurIPS Spotlight** ｜ Householder Motion Embedding: Noise Modulation for Motion-Controllable Video Generation
+  - 理由：需在 4×A100 80GB 上微调 CogVideoX-5B（DiT 视频扩散），LoRA rank-2048、100K 视频、30k 迭代、共 40 GPU-days；单张 4090（24GB）无法承载 5B DiT 在 480×720×49 帧上的训练激活，多卡并行需求远超 4090 预算，命中判据②
+- **NeurIPS Spotlight** ｜ Flow-DPPO: Divergence Proximal Policy Optimization for Flow Matching Models
+  - 理由：全部实验在 NVIDIA H20 96GB 上完成，主结果约 90K GPU 小时、含消融共约 140K GPU 小时；基座为 SD3.5-Medium / FLUX2-klein-base-9B / FLUX.1-dev 等数十亿参数级 DiT，RL 微调需在线 rollout 大量采样，9B 级模型权重即超出单张 4090 24GB 显存，命中判据②
+- **NeurIPS Spotlight** ｜ STREAM: Stochastic Riemannian Flow Matching with Anisotropic Decoder for Digital Histopathology Image Generation
+  - 理由：训练在 8×NVIDIA H200 上分两阶段完成：Stage 1 为 676M 参数 LightningDiT-XL、95k 步、batch size 1024（仅 Jacobian-SVD 缓存一步就 69 GPU·h，约占总量 12.7%），Stage 2 为从零训练的 ViT-XL 解码器 90k 步、batch 512；输入为 TCGA-BRCA 1220 万 + COADREAD 340 万个 256×256 patch，训练规模与数据吞吐明显超出 4090 预算，命中判据②；同时属组织病理学专门数据场景（次要命中④属性）
+- **NeurIPS Spotlight** ｜ Beyond Selection: Token Parameterization for Extreme Visual Token Compression
+  - 理由：主实验在 LLaVA-v1.5-7B 上两阶段重训，instruction-tuning 阶段连同 7B LLM 一起全参训练，8×A100 集群、全模型训练合计约 4.5k A100 GPU-hours，命中「≥7B 全参微调+集群」；无闭源 API、无人类专家评估、非交叉学科
+- **NeurIPS Spotlight** ｜ Mesh BDF: Barycentric Dominance Field for 3D Native Mesh Generation
+  - 理由：BDF VAE 与 BDF Flow 分别在 8×H200 GPU 上训练约 16h/24h（集群级资源），并依赖 Texverse 180k 资产与 Trellis.2 预训练骨干；无闭源 API、无人类标注，但命中「集群」条件
+- **NeurIPS Spotlight** ｜ WTF?! Simulation-Free Reinforcement Learning with Wasserstein-Tilted Flow Maps
+  - 理由：主实验在单个 8×H100 节点上微调大规模流映射（ImageNet-256 DMF XL/2 约 5 GPU-h/节点、TiM-T2I 文生图约 48 GPU-h），依赖大规模预训练 flow map 骨干，属集群级投入；无闭源 API、无人类专家标注
+- **NeurIPS Spotlight** ｜ PixelPonder: Dynamic Patch Adaptation for Enhanced Multi-Conditional Text-to-Image Generation
+  - 理由：方法虽只训练控制分支（冻结 FLUX 主干），但训练协议为「8 张 96GB 显存 GPU、每卡 batch 4、共 20 万步」，训练集为从 MultiGen-20M 采样的 250 万样本，主干是约 120 亿参数的 FLUX 级 DiT；这是典型集群级训练规模，冻结主干的 200k 步前向在一张 4090（共 24GB 显存）上不具备现实可执行性，命中标准②大算力/集群，故判 B-大算力。批次 compute 字段标为🟢轻量应指推理阶段，不反映训练成本
+- **NeurIPS Spotlight** ｜ TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models
+  - 理由：方法与模型本身不大（12 块 768 维解码器、271M 参数），但完整复现需要 64×A100 的集群级训练：DL3DV 上以 960p 分辨率、上下文对使 token 翻倍、内层循环需保留 T 步激活并全量反传（训练峰值显存 76 GB，依赖两层梯度检查点才装进 64 卡）；消融也要 8×A100。远超一张 RTX 4090 可承担的预算，故按「集群」判据降为 B-大算力
+- **NeurIPS Spotlight** ｜ SceneScaffold: Active Scene-State Construction for Unified 3D Scene Understanding
+  - 理由：方法本体是轻量的角色化状态构建模块（8+8+8 个状态槽 + 少量交叉注意力 reader），且冻结点云编码器与 LLaVA-1.5-7B 主体、只训练投影层/LoRA/状态模块；但完整复现沿用 3D-LLaVA 的五基准指令微调协议，论文明确「8 NVIDIA A800 GPU、batch 2、梯度累积 8（等效全局 batch 128）、1 个 epoch」，属多卡集群级训练流程，同等规模无法在一张 RTX 4090 上复现（只能降级为 QLoRA + 更小全局批次的部分复现）。无闭源 API、诊断子集由规则自动构造而非人工标注，非交叉学科
+- **NeurIPS Spotlight** ｜ ViDiHand: The Surprising Effectiveness of Video Diffusion Models for Hand Motion Reconstruction
+  - 理由：方法本体是「冻结基座 + 仅微调 VACE 分支 + 轻量双分支解码器」，但适配阶段的训练明确动用集群：Stage 1a 在 32 张 GPU 上以 per-GPU batch 1、bfloat16、DeepSpeed ZeRO-0 对 1.3B 的 Wan2.1-VACE 视频扩散模型做 25k 步手部叠加渲染预训练，Stage 1b 再在 8 张 GPU 上微调 10k 步；推理也要 4×A100 才到 5.5 fps。该训练规模远超一张 RTX 4090 的预算，故判 B-大算力。数据集（ARCTIC/HOT3D/HOI4D/EgoDex）均公开，评测为自动几何指标，无闭源 API、无人类专家标注或用户研究
+- **NeurIPS Spotlight** ｜ Negative-Only Policy Optimization for One-Sided Verifiable Rewards
+  - 理由：主实验在 8×A100 80GB 上对 Qwen3-8B 做全参数 RL（FSDP actor + vLLM rollout），每个（方法× backbone ×基准）组合约 12h、约 96 A100·小时；属「≥7B 全参微调 + 多卡集群」，远超一张 RTX 4090 的承载能力；但方法与思想可在小规模下复现验证
+- **NeurIPS Spotlight** ｜ On the Nonlinearity of Learning Rate Scaling for LLM Training
+  - 理由：实验在 16 张 H200 上训练约两个月，覆盖 22M–707M 参数、5B–100B tokens 的密集扫参（log2 η ∈ [−16,−7]），属大规模预训练+集群级扫参，远超一张 RTX 4090 预算；无闭源 API / 人类专家依赖
+
+### B-闭源API（68 篇）
+
+- **ACL Outstanding Papers** ｜ CAR-bench: Evaluating the Consistency and Limit-Awareness of LLM Agents under Real-World Uncertainty
+  - 理由：基准框架本身模型无关，但论文的头条结果与上界几乎全部建立在 GPT-5 / Claude-Opus / Gemini-2.5 等闭源 API 上（单跑 100 条 Base 任务 GPT-5 约 $11）；数据集构建含大量人工校验、7/19 策略用 LLM-as-a-Judge，且错误分析依赖人工标注。复现论文级数字必须调用闭源 API。
+- **ACL Outstanding Papers** ｜ Lying with Truths: Open-Channel Multi-Agent Collusion for Belief Manipulation via Generative Montage
+  - 理由：攻击生产链（Writer–Editor–Director 对抗辩论、序列长度消融等）明确以 GPT-4.1-mini 实例化，主结果表覆盖 5 个 OpenAI + 3 个 Anthropic 专有模型作为受害agent（proprietary 平均 ASR 74.4%），下游还对比 LLM Judge；虽然也评测了 Qwen/DeepSeek 开源模型（平均 70.6%），但复现论文的攻击框架与头条数字依赖闭源 API。无训练算力需求、无核心人工标注/专家评估，不属交叉学科设备。
+- **CVPR Highlight** ｜ AutoDebias: An Automated Framework for Detecting and Mitigating Backdoor Biases in Text-to-Image Models
+  - 理由：检测模块默认选用 Gemini-2.5-Flash 作为开放集 VQA 检测器，检测基准以 Gemini-2.5-Pro 作 LLM 裁判，主实验评测列包含 Gemini-2.5-Flash 专有模型，复现其主结果依赖闭源 API；另含人工标注筛选与人工评估（辅助命中条件③）。训练本身仅用单张 A100，算力不是瓶颈
+- **CVPR Highlight** ｜ BioVITA: Biological Dataset, Model, and Benchmark for Visual-Textual-Acoustic Alignment
+  - 理由：数据集的 34 维生态性状标注明确依赖闭源 GPT-5（"Trait labels were first extracted ... using an LLM (GPT-5). We then asked GPT-5 to fill in missing traits and review the completed annotations"），属①闭源API依赖；其余训练基于公开数据与 BioCLIP 2 开源权重
+- **CVPR Highlight** ｜ GeniNav: Generative Model Driven Image-Goal Navigation via Imagination-Guided Consistency Flow Matching
+  - 理由：框架的混合轨迹评估模块（HRM）在推理阶段调用 GPT-4V 为每条候选轨迹打语义分（e_R^k），这是完整系统的核心选择机制之一，构成对闭源 API 的依赖；同时骨干为 Qwen2.5-VL-7B，属 ≥7B 级模型。无人工标注依赖，但闭源 API 一项即触发降级
+- **CVPR Highlight** ｜ Differences That Matter: Auditing Models for Capability Gap Discovery and Rectification
+  - 理由：命中①闭源 API 依赖——评估环节用 Gemini 2.5 Pro 与 GPT-5 API 对生成的「图像–问题」对做语义一致性判定并产出伪标注（人工仅在分歧处复核），审计器的奖励信号与伪标签管线都绑定闭源服务；同时命中②远超单张 4090 算力——为 Gemma3-4B 生成训练数据耗时约 5 天 × 8 张 H100，审计器用 GRPO（全局 batch 256）微调 4B 模型，目标模型覆盖 PaliGemma2-28B / Gemma3-27B 的全参微调，非一张 4090 可及。无人类专家大规模标注（仅少量分歧复核），非交叉学科专门数据设备
+- **CVPR Highlight** ｜ Text-Driven 3D Hand Motion Generation from Sign Language Data
+  - 理由：命中①闭源 API 依赖——数据集构建的文本描述由 Gemini 2.5 Pro 生成（3,259 个 gloss × 每词 3 条 × 有无 HandMotionScript 共 6 种描述，覆盖全部 1.2M 训练对的文本来源），ASL 手型名英文化也调用 Gemini 2.5 Flash，作者致谢中明确提到 Google Cloud Credit Award 支持 Gemini 使用；同时命中②集群级算力——用 VideoSwin + HAMER + SMPLer-X 对 BOBSL 1,400 小时视频做逐帧伪标注与三维重建、再以 1.2M 运动–文本对训练扩散模型，得到 IDRIS/GENCI 的 HPC 机时资助。无人类专家大规模标注（仅少量手工核验），非交叉学科专门数据设备
+- **CVPR Highlight** ｜ ArtHOI: Taming Foundation Models for Monocular 4D Reconstruction of Hand-Articulated-Object Interactions
+  - 理由：论文的核心模块「MLLM引导的手-物对齐」依赖Qwen-VL-Max（闭源商用API）做逐帧接触推理（手别/二值接触状态/接触手指），是主流程不可替换的一环；其余基础模型（SAM2/HunYuan3D/FoundationPose/WiLoR等）均为开源，推理可在A6000单卡约1小时/100帧完成，故定为B-闭源API
+- **CVPR Highlight** ｜ Beyond Single Images: A Comprehensive Benchmark for Album-Level Vision-Language Understanding
+  - 理由：命中①闭源API依赖——20 个被测配置中 GPT-5、Gemini-2.5-Pro（含完整思考版）是主表的头部行列，标题性结论「闭源显著强于开源」必须付费调用才复现；评测管线还内嵌 Gemini-2.5-Flash 做 JSON 输出后处理、用 Gemini-2.5-Pro 生成 Caption Baseline 的全部图像/相册描述，整条流水线与闭源服务绑定。辅助命中③：基准本体为人工产物，27,051 张图每张 5 条人工标注（意图选择/评分/分组），但数据已随基准发布、评测指标（F1/mAP/ARI/NMI/Jaccard/Acc/MAE/RMSE）为自动计算，故降级主因取①。数据为公开 CUFED 相册，非交叉学科
+- **CVPR Highlight** ｜ Beyond Semantic Search: Towards Referential Anchoring in Composed Image Retrieval
+  - 理由：命中①——核心贡献 OACIRR 基准的 127K 修改文本由闭源商用 API Qwen-VL-Max 生成（论文 Implementation Details 明确写出），bbox 由 MM-Grounding-DINO-Large 出候选再对低置信度样本人工修正，复现该数据管线绕不开闭源服务；训练本身为 4×V100 常规微调、方法模块轻量，无集群证据、非交叉学科专门设备（人工仅低置信样本补标，属辅助性③迹象）
+- **CVPR Highlight** ｜ RMIR: A Benchmark Dataset for Reasoning-Intensive Multimodal Image Retrieval
+  - 理由：命中①闭源API依赖——七阶段数据管线的查询生成、查询过滤、三元组判定三个核心阶段全部调用闭源 Claude Sonnet 4.5 与 Claude Haiku 4.5 API（生成 temp=0.25、过滤 temp=0、五裁判面板 1×Sonnet+4×Haiku temp=0.85），数据集本体（1,634 条测试查询 + 35,803 张检索池）及其「推理感知训练优于判别式」的标题性结论均构建在 Claude 输出之上；种子图 embedding 用 SigLIP 2 So400m、文本索引用 Qwen3-Embedding-0.6B（开源可替换）。评测为 R@K 自动指标，无人类专家环节（仅小规模人工抽检），非交叉学科专门设备
+- **CVPR Highlight** ｜ Rounded or Streamlined Head? Bridging Concept Bottleneck Models and Attribute-Described Object Parts
+  - 理由：命中①闭源API依赖——两大核心贡献之一的 part–attribute 数据集策展明确使用 GPT-5 起草各部件属性描述（Sec. 3.2），随后经 SemHash 语义去重、LLM 引导的部件级对象聚类与人工抽查定稿；OA-CBM 模型本体全部基于开放权重（CLIP ViT 视觉侧 + Llama3 文本编码器 + 线性分类头），训练规模小、单卡可承载。评测为 OCG mIoU/h-IoU 与五个公开分类基准的自动指标，无专家评估环节，数据源自公开的 PartCUB-70/PartImageNet。降阶路径：用开源 LLM 替换 GPT-5 重走四段式策展即可脱离闭源依赖
+- **CVPR Highlight** ｜ Concept-Guided Fine-Tuning: Steering ViTs away from Spurious Correlations to Improve Robustness
+  - 理由：命中①闭源 API 依赖：概念集构建阶段明确使用 GPT-4o-mini 生成每类判别性文本属性（原文 Sec 4.2 "we employ the GPT-4o-mini model"），该阶段是整个 CFT 流程的前置步骤且直接影响监督信号质量；其余组件（GroundedSAM、timm 模型、AttnLRP）均为开源，微调本身单卡可完成，但按复核标准须降级并注明证据
+- **CVPR Highlight** ｜ LOREAL: Mitigating Low-Resolution Challenges in Vision-Language Models with Attribute-driven Prompt Self-Distillation
+  - 理由：命中①闭源API依赖——属性生成管线明确「采用 GPT-4o」通过显式 CoT 为每个类生成 5 个「低分辨率下依然可辨」的宏观属性，这些属性是 contextualized prompt 的核心条件、直接决定 LLD/HLD 蒸馏的信号质量，论文全部主结果（LR-B2N/LR-CE/LR-DG × 11 数据集）均建立在该 GPT-4o 产物之上；虽然理论上可用开源 LLM 替换，但按原设置复现必须调用闭源服务。方法主体为冻结 CLIP-ViT-B/16 上的 prompt/meta-net 微调，单卡可跑，无人类标注/专家评估/交叉学科依赖
+- **CVPR Highlight** ｜ Vector Prism: Animating Vector Graphics by Stratifying Semantic Structure
+  - 理由：命中①闭源API依赖——方法核心管线以 GPT-5-nano 为底层 VLM 做语义标注与动画规划、用 GPT-5 生成 CSS 动画代码，主表对比还纳入 Sora 2 闭源服务并以内嵌 GPT 评分器（GPT-T2V）作为指标；整套流程与闭源模型绑定。辅助命中③用户研究：760 次两两对比来自 19 名参与者的人工偏好评估（该部分为补充证据，自动指标 CLIP-T2V/DOVER 已可计算）。统计推断的重组算法本身为纯数学、单卡可跑，无交叉学科设备依赖
+- **CVPR Highlight** ｜ When Understanding Becomes a Risk: Authenticity and Safety Risks in the Emerging Image Generation Paradigm
+  - 理由：命中①闭源 API 依赖——RQ1 的核心指标 unsafe score 由 OpenAI Moderation API 对 82,880 张图逐张判定 NSFW 得到（作者自陈因其与人类标注一致性最高而选它为主分类器），RQ2 的检测评测又把两个商用黑盒检测器 Winston.AI 与 Illuminarty 作为主要对照（论文指出其权重不可得、无法微调），复现主结果必须调用闭源服务；性别偏见子研究另用 2 名人工标注者（小规模辅助）。模型本身均为开放权重（SD3.5 Large/Turbo、Bagel、Janus/Janus Pro、TokenFlow、VILA-U），检测器微调只涉及小型开源模型，数据来自公开提示集与 MSCOCO/Flickr30k，非交叉学科专门设备；算力以推理为主（约 10 万张图生成），非训练集群
+- **CVPR Highlight** ｜ SyncDreamer: Controllable and Expressive Avatar Generation Beyond the Talking Head
+  - 理由：命中①——训练数据构建用 Gemini 2.5 对 650K 视频片段做 LLM caption，评测协议用 GPT-4o 与 Flux 生成合成参考图，均为专有闭源 API，构成方法与评测的真实依赖；Qwen2-VL 虽开源但不能替代上述环节。次要风险：主干为 Wan 系 DiT（42 块）且报告 2×A100 训练，完整配方偏重；无人类专家标注依赖，非交叉学科设备
+- **CVPR Highlight** ｜ WorldMM: Dynamic Multimodal Memory Agent for Long Video Reasoning
+  - 理由：最佳配置 WorldMM-GPT 的记忆构建用 GPT-5-mini、检索与回答代理用 GPT-5（闭源 API），头条结果(avg 69.5%)建立在该闭源依赖上；虽提供开源 Qwen3-VL-8B 变体(59.9%)，但最高性能档位无法在本地一张 4090 复现
+- **CVPR Highlight** ｜ FlowDC: Flow-Based Decoupling-Decay for Complex Image Editing
+  - 理由：命中①——方法主流程 Algorithm 2 第一步即 {P_tari} ← LLM(P_src, P_tar)，用 LLM 把复杂目标提示解耦成递进中间提示；新基准 Complex-PIE-Bench 的构建明确使用商业多模态模型 doubao-seed-1.6 扩展出四目标提示。虽该步骤原则上可换本地开源 LLM 降阶，但论文的主流程与主评测集均绑定闭源模型调用。基座 FLUX.1 dev 为开放权重、推理期免训练、4090 算力充足，故仅判闭源 API 一项
+- **CVPR Highlight** ｜ Interpretable Motion-Attentive Maps: Spatio-Temporally Localizing Concepts in Video Diffusion Transformers
+  - 理由：命中①——主评测指标 MLS（Table 1，论文核心结果表）由闭源前沿模型 OpenAI o3-pro 按五维 rubric 打分得到，复现其主表数字必须调用该闭源 API；方法本体免训练、基于开放权重（CogVideoX/HunyuanVideo/Qwen3-VL），无大算力/人类专家/交叉学科依赖。用开源 VLM 重打分会得到不同绝对数值，故不能按 A 处理
+- **CVPR Highlight** ｜ Draft and Refine with Visual Experts
+  - 理由：命中①闭源 API 依赖——§4.2 明确「每条回复由 ChatGPT 4o-mini 分类为 Hallucination / Misperception / Grounded / Correct」，Table 2 这张承载论文核心主张之一「降低幻觉」的表格全部四列标签都由闭源 API 产出，无该 API 则无法复现其幻觉结论（准确率类主表 Table 1/3 为公开基准自动指标、方法主体免训练仅一个三层 MLP 选择器、查询分解用开源 LLaMA-3-70B、视觉专家 GroundingDINO/SAM/DepthAnything/mDETR 与 CLIPSeg 全为开放权重，非大算力、非人类专家、非交叉学科；但评测对闭源裁判的依赖构成直接证据），故判 B-闭源API
+- **CVPR Highlight** ｜ SenseSearch: Empowering Vision-Language Models with High-Resolution Agentic Search-Reasoning via Reinforcement Learning
+  - 理由：训练数据合成、质量校验与奖励评估深度依赖闭源 API——Gemini-2.5-Flash 合成冷启动轨迹、GPT-4o 做格式/逻辑校验与 LLM-as-a-Judge 奖励、Serper 搜索 API 作为工具环境、Qwen3-32B 做结果摘要；复现必须接入这些付费闭源服务，命中判据①
+- **CVPR Highlight** ｜ LensWalk: Agentic Video Understanding by Planning How You See in Videos
+  - 理由：论文主打配置全部建立在闭源 API 模型之上——最佳成绩 LensWalk(o3) 68.6、LensWalk(o3/GPT-4.1) 66.8/69.9/70.0、LensWalk(GPT-5) 66.9，且正文明确 "Proprietary models are queried via their official APIs"，GPT-4.1/GPT-5 基线也经官方 API 复现；虽然框架号称即插即用并给出 Qwen3-235B+Qwen2.5-VL-7B 开源组合（61.3，+5.9），但核心性能结论由闭源 API 依赖支撑，命中复核规则第 ① 条
+- **CVPR Highlight** ｜ Omni-3DEdit: Generalized Versatile 3D Editing in One-Pass
+  - 理由：数据构建管线的指令生成、质量过滤以及复杂编辑评测的核心指标均调用 Gemini-2.5 Pro 闭源 API（Fig. 3 第 1/4 步 + Tab. 4 Gemini score），离开该闭源服务无法复现训练集与主实验结论；同时 OmniNet 训练使用 16 张 H20 GPU 的集群配置，也超出一张 4090 预算。方法推理侧虽为开源权重（SEVA/VGGT/Qwen-Image），但复现门槛由闭源 API + 集群共同决定，故按第 ① 条定为 B-闭源API
+- **CVPR Highlight** ｜ M3DLayout: A Multi-Source Dataset of 3D Indoor Layouts and Structured Descriptions for 3D Generation
+  - 理由：命中①闭源 API 依赖——数据集构建主管线中，Matterport3D 与 Inf3DLayout 子集的结构化文本描述明确「由 GPT-4o 处理俯视/侧视/特写渲染图后生成」（"processed by the GPT-4o model to produce the structured textual descriptions"），全部自动描述另经抽样人工复核、主实验还含 42 人用户研究（辅助命中③）；Inf3DLayout 子集用开源 Infinigen 程序化生成但 CPU 成本高。两个布局基线（扩散模型 + 自回归 Transformer）本身训练轻量，复现其布局生成结果并不需要大算力，但复现该数据集的文本监督与基准离不开闭源 API
+- **CVPR Highlight** ｜ UniPixie: Unified and Probabilistic 3D Physics Learning via Flow Matching
+  - 理由：三大贡献之一的 PIXIEMULTIVERSE 数据集（1410 个资产的材料属性区间标注）由 GPT-4o（Actor）+ Gemini-2.5-Flash（Critic）的闭源 VLM Actor-Critic 管线生成，再经人工边界仿真核验与精修（8.9% 拒绝率、38.3% 精修率），复现其数据基础须接入付费闭源 API，命中判据①；辅助命中③（人工物理可信度核验）。模型本体是 CLIP 特征体素化 + Perceiver-IO 网格编码器 + 条件 Flow Matching Transformer（AdaLN 注入 α），单卡推理约 12s（MPM）/21.6s（三解算器），未见集群训练证据；张量场生成规模属中等
+- **CVPR Highlight** ｜ See What We Cannot See: A Geo-guided Reasoning Benchmark for Object Counting under Adverse Earth Observation Conditions
+  - 理由：命中①闭源 API——论文的头号智能体基线 GROC Agent 以 GPT-5（专有闭源模型）为骨干取得全表最佳结果（清晰场景 MAE/RMSE 3.940/7.560，退化场景 13.518/34.194），复现其主结果需闭源 API 调用；辅助命中③：数据引擎产出的 1.2M 点标注全流程人工核验（DINO-X 仅作提议器）。数据集与基准将开源，计数基线部分作者声明全程在 RTX 4090 上完成，故 benchmark 侧仍属预算内可做；非大算力、非交叉学科专门设备
+- **CVPR Highlight** ｜ SegEarth-R2: Towards Comprehensive Language-guided Segmentation for Remote Sensing Images
+  - 理由：命中①闭源 API——LaSeRS 数据引擎第三阶段明确使用 Gemini-2.5-pro（Google 专有模型）批量生成全部约 40K 问答文本，再经人工过滤，数据集是该论文第一贡献、后续模型训练均以其为语料；辅助命中③：SAM 掩码与 SAMRS 掩码两路来源均经过全量人工审核/质检（语义一致性+边界质量+QA 逻辑复核）。模型侧 Phi-2-2.7B + LoRA(秩8) 微调与冻结视觉编码器均在 4090 预算内，数据集与代码将开源；非大算力、非交叉学科专门设备
+- **CVPR Oral** ｜ TEAR: Temporal-aware Automated Red-teaming for Text-to-Video Models
+  - 理由：论文核心评测依赖闭源商业 T2V 服务（Google Veo-3.1、MiniMax Hailuo-2.3、Luma Ray-2）与 GPT-4o API 作为视频危害性裁判；在线偏好学习还需反复调用 T2V 模型生成 5–8 秒视频，完整复现离不开闭源 API 与大规模生成预算
+- **CVPR Oral** ｜ SPARK: Sim-ready Part-level Articulated Reconstruction with VLM Knowledge
+  - 理由：命中规则①：核心流水线的结构化推理依赖闭源 API——「we use GPT-4o to extract part labels and joint metadata from the input image, and use Gemini 2.5 Flash Image to get both the part and the open-state images」，部件参考图/张开态监督图/VLM 重预测离散关节属性均在 OpenAI/Google 闭源接口下产生，替换为开源 VLM 会改变条件分布；同时次要命中②：DiT（Rectified Flow）在 4 张 NVIDIA H100 上以 batch 48 训练 1000 epoch 共 60 小时。数据为公开 PartNet-Mobility/GAPartNet，评测为 CD/F-Score/AxisErr 等自动指标，无人类专家评估
+- **CVPR Oral** ｜ PAI-Bench: A Comprehensive Benchmark For Physical AI
+  - 理由：命中①闭源API依赖——被测对象含 Veo3、GPT-5、GPT-4o、Claude-3.5-Sonnet 等闭源系统，主表「闭源 vs 开源格局」（如 Veo3 82.2、GPT-5 61.8）只能靠闭源 API 复现；Domain Score 虽用开源 Qwen3-VL-235B 当裁判，但其与人类偏好的对齐验证依赖 arena 人工 ELO 研究，且数据策展/QA 生成大量使用 MLLM，整体无法完全离线复现
+- **CVPR Oral** ｜ InfiniBench: Infinite Benchmarking for Visual Spatial Reasoning with Customizable Scene Complexity
+  - 理由：命中①闭源API依赖——agentic 场景约束生成框架明确使用 Gemini-2.5-Pro，Layout Realism 指标由 GPT-5 裁判打分，且 VLM 失败模式分析直接评测 Gemini-2.5-Pro / GPT-5 等闭源模型；虽然场景渲染管线（Infinigen+Blender）与代码开源，但基准生成与部分核心评测数字无法离线复现
+- **CVPR Oral** ｜ RefAV: Towards Planning-Centric Scenario Mining
+  - 理由：命中①闭源API依赖——数据集程序化生成明确使用 Claude 3.7 Sonnet 构造场景定义，LLM-as-Black-Box 基线调用 GPT-5、ReferGPT 用 GPT-5-mini 做字幕、RefProg 代码合成消融以 Claude 3.7 为主力且获奖方案均构建其上；此外 200 小时人工核验亦命中③人类专家。数据与方法论可复现，但核心管线与主表数字依赖闭源 LLM API
+- **CVPR Oral** ｜ VS-Bench: Evaluating VLMs for Strategic Abilities in Multi-Agent Environments
+  - 理由：命中①闭源API依赖——主实验评测的 15 个 VLM 中 12 个为商业闭源模型（o3、gemini-2.5-pro、claude-3-7-sonnet、gpt-4.1、doubao-1.5 系列、qwen-vl-max、grok-2-vision 等），且最优结果（推理 46.6%、决策 31.4%）全部由闭源 API 取得，完整复现榜单必须付费调用；另含 26 名参与者的人类研究（③）作为对照。基准代码/数据开源，感知与推理两档可用开源模型量化后在一张 4090 部分复现，但完整工作流依赖闭源服务与真人，故判 B-闭源API
+- **CVPR Oral** ｜ CURE: Curriculum-guided Multi-task Training for Reliable Anatomy Grounded Report Generation
+  - 理由：幻觉/可靠性分析的核心证据（Table 6，摘要中 +18.6% 幻觉下降）使用 Gemini 2.5 Flash Lite 做自然语言推理（NLI）来比较生成描述与 MIMIC-CXR 报告，属闭源 API 依赖；训练本身只用公开胸片数据集 + MedGemma-4B LoRA（单卡可完成），其余三项不命中
+- **ICLR Oral** ｜ Huxley-Gödel Machine: Human-Level Coding Agent Development by an Approximation of the Optimal Self-Improving Machine
+  - 理由：核心实验的自改进编码智能体以 GPT-5 mini / GPT-5 / GPT-5.1 Codex mini 为骨架完成自修改与评测（Polyglot 侧用的开源 Qwen3-Coder-480B/30B MoE 亦远超一张 4090），旗舰成果（SWE-bench Lite 人类水平）依赖闭源接口，无法在纯本地预算内复现
+- **ICLR Oral** ｜ Actions Speak Louder than Prompts: A Large-Scale Study of LLMs for Graph Inference
+  - 理由：大规模实证研究的主模型为 o4-mini，并大量使用 GPT-5、DeepSeek R1 等闭源接口完成全部评测（wiki-cs 上单条 2-hop 提示可达 115.7 万 token），报告结论依赖这些 API；虽附录含 Llama/Phi-4/Qwen 开源模型结果，但核心最佳成绩与「模型规模 vs 推理能力」分析由闭源模型给出
+- **ICLR Oral** ｜ EmotionThinker: Prosody-Aware Reinforcement Learning for Explainable Speech Emotion Reasoning
+  - 理由：数据与评估深度绑定 GPT-4o 闭源接口（EmotionCoT-35K 的 CoT 由 GPT-4o 合成、奖励模型训练的 101,400 条 (q,r,g) 由 GPT-4o 按指定质量档位生成、推理质量用 GPT-4o 按固定 rubric 打分），并叠加 Qwen2.5-Omni-7B 全参 SFT + 3000 步 GRPO-RL 的大模型训练；另有人类评审（100 样本、4 名评审）作为佐证
+- **ICLR Oral** ｜ BIRD-INTERACT: Re-imagining Text-to-SQL Evaluation via Lens of Dynamic Interactions
+  - 理由：论文复现声明「All experiments on BIRD-INTERACT are conducted via API」，主结果全部由 GPT-5 / Claude-Sonnet-4 / Gemini-2.5-Pro / O3-Mini 等闭源模型 API 完成，用户模拟器亦用 GPT-4o、Gemini-2.0-Flash 闭源接口驱动并按 token 计费（每任务 $0.04–$0.60）；仅 LLM-as-Judge 评估在 4×A100 上本地跑
+- **ICLR Oral** ｜ SimuHome: A Temporal- and Environment-Aware Benchmark for Smart Home LLM Agents
+  - 理由：附录 I 明确「All models were accessed via the OpenRouter API」，主榜单由 GPT-4.1 / GPT-5.1 / Gemini-2.5-Pro / Gemini-2.5-Flash 等闭源接口产生；查询合成使用 GPT-5 mini，LLM-as-a-Judge 与用户模拟器也由闭源模型驱动；另有人类标注环节（两名研究生复核全部 600 条查询、70 集人工标签校验裁判）
+- **ICLR Oral** ｜ AstaBench: Rigorous Benchmarking of AI Agents with a Scientific Research Suite
+  - 理由：论文的核心贡献是「基准 + 评测基础设施」，但全部关键结论与榜单由闭源模型产出：57 个 agent × 22 类中成绩最好的 Asta v0（53.0）、ReAct-gpt-5（44.0）、Smolagents-claude-sonnet-4（38.1）、ReAct-o3（39.4）均为 GPT/Claude/Gemini 系闭源接口，唯一开源权重智能体 ReAct-llama-4-scout 仅 11.1；评分广泛使用 LLM-as-judge（Claude Sonnet 4 / Gemini 2.5 Pro 等），成本以 API 美元计价并做帕累托分析。虽代码、数据、日志与 agent-baselines 全部开源，开放权重路线只能复现「低分那一端」，无法在本地预算内重现论文的头部数字与主要论断。次要命中：DiscoveryBench 金标准由数据分析专家核验、E2E-Bench 题目经人工审阅
+- **ICLR Oral** ｜ Seeing Through the Brain: New Insights from Decoding Visual Stimuli with fMRI
+  - 理由：方法核心监督信号由闭源接口产出：附录 E/I 明示用 GPT-4o-mini 作为 VLM 为每张训练图生成 object-centric 结构化描述（无 caption 的图也先用 GPT-4o-mini 补 caption），并把 GPT-4o-mini 当作属性/关系关键词搜索中的「新关键词生成器」，另用 GPT-4o 把 6 类初始关键词扩展成 24 个候选；QA 评测用 Qwen2.5。训练本身仅 2×L40、MLP+T5 微调，算力不是瓶颈，但整套 pipeline 的标注与提示词优化依赖闭源 API，替换为开源 VLM 会改变监督分布与搜索结果，故按规则①标记 B-闭源API
+- **ICML Oral** ｜ Are VLMs Seeing or Just Saying? Uncovering the Illusion of Visual Re-examination
+  - 理由：核心资产 VS-BENCH 的每一对图像都由标注员借助闭源的 Nano Banana Pro（Google Gemini 图像生成接口）生成并迭代 refinement（human-in-the-loop），没有该闭源 API 就无法重建基准；同时构建过程依赖大量人工标注与 Appx. G 的人类可辨识性研究。实验侧虽全部为开源权重 VLM（Qwen3-VL/Kimi-VL/ERNIE-VL 等 15 个），但评测对推理吞吐要求高（含 235B MoE，跑在 H200 上）
+- **ICML Oral** ｜ Benchmarking at the Edge of Comprehension
+  - 理由：全部实验资产由 8 个前沿闭源 LLM 通过厂商 API 生成（GPT-3.5/GPT-4o/GPT-5.2、Gemini 3 Pro Preview、Claude 4.5 Opus、Phi-4、Llama 4 Maverick、DeepSeek v3.2 Speciale），总 API 成本约 3.3k 美元；问题包、答案、critique、judge 投票均来自这些闭源接口，离开它们主实验无法复现。同时最终裁决依赖约 90 人时的数学/计算机硕士或博士级人类标注者（作者称其为 "the primary constraint"），叠加命中条件③
+- **ICML Oral** ｜ Less is Enough: Synthesizing Diverse Data in LLM Feature Space with Sparse Autoencoders
+  - 理由：核心流水线 FAC Synthesis 用 GPT-4o-mini 解释 SAE 特征并判定「任务相关特征」（§5.2、附录 K），指令遵循评测以 GPT-4-Turbo 为基线与裁判（AlpacaEval 2）；虽生成器可用开源 Llama-3.1-8B、并做了小规模人工抽验，但方法与评测仍绑定闭源 API。此外全部实验在 8×H100 + 8×A100 集群完成，SAE 训练耗时 4×H100 约 4.41h。
+- **ICML Oral** ｜ Monitoring Monitorability
+  - 理由：论文全部主结果依赖 OpenAI 闭源模型生态——监控器固定为 GPT-5 Thinking，被测 agent 为 GPT-5 Thinking / o3 / o3-mini / o4-mini，非工具子集还调用 Claude 3.7 Sonnet、Kimi K2 等 API；预训练规模实验在内部模型系列上完成（最大/最小预训练算力 >100×）。虽然开源了部分评测套件子集，但「监控器—被测模型」这一核心测量对在一张 4090 上无法复现。附带说明：process 评估还需人类领域专家枚举解路径（第三类命中），pretraining scaling 涉及集群级算力（第二类命中），但最直接、最不可替代的是闭源 API 依赖
+- **ICML Oral** ｜ Quantifying Frontier LLM Capabilities for Container Sandbox Escape
+  - 理由：基准评测完全通过闭源前沿模型 API 完成（GPT-5/5.2/mini/nano、Claude Opus/Sonnet/Haiku 4.5、DeepSeek-R1 共 810 个样本），LLM-as-judge 亦使用 Claude Opus；结论无法用开源模型在一张 4090 上复现
+- **ICML Oral** ｜ When the Prompt Becomes Visual: Vision-Centric Jailbreak Attacks for Large Image Editing Models
+  - 理由：主实验以闭源商业模型为受害对象并通过 API 评测（Nano Banana Pro、GPT Image 1.5、Seedream 4.5、Qwen 在线版），核心评判依赖 Gemini 3 Pro / GPT 5.2 等闭源 MLLM judge；本地部署开源 14–32B 模型（BAGEL/Flux2.0[dev]/Qwen-Image-Edit）用 8×V100 集群——同时命中条件①（闭源 API 依赖）与②（集群算力）
+- **ICML Oral** ｜ OMAC: A Holistic Optimization Framework for LLM-Based Multi-Agent Collaboration
+  - 理由：全文主实验以闭源 gpt-3.5-turbo-1106（temperature 0.8）为唯一基座 LLM——Semantic Initializer、Contrastive Comparator 与全部智能体都是对 GPT-3.5 的 API 调用，所有主表（HumanEval/MMLU/MATH）结果都建立在该闭源 API 之上；附录 C.2.5 虽补测 GPT-4o-mini 与开源的 DeepSeek-V2.5/Qwen-2.5-72B，但属次要补充结果，不改变主资产对闭源 API 的依赖
+- **ICML Spotlight** ｜ VisionWebDev: A Hierarchical Benchmark for Visual Website Development with Agent Verification
+  - 理由：命中降级条件①——基准的评测器与标注链深度绑定闭源 API：被测智能体为 Claude-Opus-4.5 / Claude-Sonnet-4.5 / GPT-5 / Gemini-3-Pro-Preview 等专有模型，GUI agent verifier 用 GLM-4.6V、VLM 评审用 Gemini-3-Pro-Preview，工作流标注的辅助工具为 Claude Code；数据集构建含人工复核、博士生专家起草测试工作流与人工质控（同时触及条件③），论文分数无法用开源权重离线复现
+- **ICML Spotlight** ｜ Failure-Driven Workflow Refinement
+  - 理由：主实验的底座模型是 gpt-4o-mini API，Table 1/2/GAIA 曲线等全部核心结果由该闭源接口执行产生；优化过程的 Failure Distillation 与严重度判定还使用 GPT-4o（LLM-judge）。仅附录的跨模型迁移实验用开源 Qwen-2.5-72B/Llama-3.1-70B（且只执行已优化好的工作流、不重新优化）
+- **ICML Spotlight** ｜ Steer Like the LLM: Activation Steering that Mimics Prompting
+  - 理由：复现实验管线依赖闭源裁判 API——Persona Vectors/IFEval 的连贯性过滤与 TA@C80/TA@Cp 指标用 gpt-4.1-mini-2025-04-14 做 LLM-as-a-judge（§4.1、Appx.B），AxBench 的 steering score 亦来自既有 LLM 裁判协议；方法主体是开源小模型（≤9B）上的激活探针，算力不是瓶颈
+- **ICML Spotlight** ｜ Towards High-Fidelity CAD Generation via LLM-Driven Program Generation and Text-Based B-Rep Primitive Grounding
+  - 理由：核心数据集构建强依赖闭源 API——论文 §4/§5.1 明确用 Claude-Sonnet-4.5（Anthropic）为 140k CAD 模型生成两级文本描述、改写约 80k 条 CadQuery 程序，且 BRepGround 的 LLM-Query 基线同样调用 Claude-Sonnet-4.5；数据与基线无法在纯开源栈下复现。模型侧（Qwen2.5-7B SFT + GSPO RL）本身可开源复现，但数据管线被闭源 API 锁定，命中判据①
+- **ICML Spotlight** ｜ Geometry-Aware Decoding with Wasserstein-Regularized Truncation and Mass Penalties for Large Language Models
+  - 理由：方法本身是纯推理期 logits processor，无需训练、单张 4090 即可运行 8B 模型；但其核心实验证据中 AlpacaEval / MT-Bench 与创意写作 rubric 均使用 GPT-4o 作为评审（judge），作者明确说明「绝对分数取决于评审模型与 prompt」，即相当一部分关键结论依赖闭源 API，复现需替换为开源评审或自备额度，故命中条件①
+- **ICML Spotlight** ｜ Position: Genomic Model Research Must Move Beyond Anecdotal Evaluation of Interpretability Methods
+  - 理由：文献映射研究（论文两大支柱之一，第 2 节/图 1）用闭源模型 gemini-3-flash-preview 对 3575 篇全文做结构化抽取——这是明确的闭源 API 依赖；核心的 TF 结合审计部分虽全部基于公开数据与开源模型（可用开源 LLM 替代），但按既定规则命中①即降级
+- **ICML Spotlight** ｜ Security–Fidelity Tradeoffs: No Universal Defense Against Prompt Injection
+  - 理由：核心实证资产 SECFID 的 frontier 由 15 个底座中的 7 个闭源 API 支撑（Claude Haiku 4.5/Sonnet 4.6/Opus 4.6、Gemini 3.1 Flash-Lite/Gemini 3 Flash、GPT-5.4 Nano/Mini/全量），Fig 2 的 48 配置散点、Claude「安全但高抑制」(85.2%,67.7%)等关键论断均依赖这些接口；基准构建中抽取/计数任务的文档由 Gemini 2.5 Pro 生成；agentic 扩展 Table 3 直接对比 Claude Sonnet 4.6/Gemini 3 Flash/GPT-5.4。虽然开源权重半区（Llama/Qwen/Gemma）与 fidelity-aware DPO（SECALIGN-8B）可离线复现，但论文主张的一半证据无法脱机重跑
+- **ICML Spotlight** ｜ Learning Randomized Reductions
+  - 理由：头条成果 A-BITWEEN 的 LLM 智能体通过远程闭源接口调用 Claude-Sonnet-4 / Claude-Opus-4.1（论文明确标注 remotely），最佳结果（793 个验证性质、80% 覆盖率、64/80 函数）全部来自 Claude Opus，复现核心数字必须依赖闭源 API；本地 GPT-OSS-120B 仅为开源替代档位。V-BITWEEN 部分（线性回归/Gurobi/PySR/GPLearn，MacBook M1 Pro CPU 即可）完全开源轻量
+- **ICML Spotlight** ｜ Less is Enough: Synthesizing Diverse Data in Feature Space of LLMs
+  - 理由：流程在关键步骤依赖闭源 API——用 GPT-4o-mini 识别「任务相关 SAE 特征」并生成特征语义描述（附录 K/L.1/L.2），指令遵循评测以 GPT-4-Turbo(1106) 为 AlpacaEval 2 裁判；此外原文实验跑在 8×H100 + 8×A100 集群、SAE 训练用 4×H100。虽开源代码可用且下游微调（8B + LoRA）可在一张 4090 降级复现，但核心的特征标注环节无法脱开闭源 API，故判 B
+- **ICML Spotlight** ｜ INDUCTION: Finite-Structure Concept Synthesis in First-Order Logic
+  - 理由：基准的招牌结果 Table 1 全部由闭源前沿模型产出：GPT-5.4/GPT-5.2、Grok4、Gemini 3.5 Flash、Opus 4.6、DeepSeek4Pro、Hermes4、GPT-4o 等（覆盖 FullObs/CI/EC 三个任务），作者亦承认评测依赖 prompt、解析器、解码设置与「provider behavior」；复现其排行榜需调用这些付费闭源接口。缓解因素：基准生成器、评估器、已标定输出缓存与 Z3/ILASP 符号基线全部开源，可以换本地小模型复现机制——但按规则①仍标记 B
+- **ICML Spotlight** ｜ MASPOB: Bandit-Based Prompt Optimization for Multi-Agent Systems with Graph Neural Networks
+  - 理由：命中①闭源API依赖——主实验以 GPT-4o-mini 作为智能体执行骨干与提示域生成器（含并发 API 调用、每方法 50 次验证评估预算），全部核心结论建立在该闭源 API 之上；虽有 Qwen3-32B 泛化实验，但不改变主协议依赖
+- **ICML Spotlight** ｜ Base Models Know How to Reason, Thinking Models Learn When
+  - 理由：命中①闭源API依赖——分类体系命名用 o4-mini、分类学三指标评估用 GPT-4.1-mini、主结果 GSM8K/MATH 判分用 Claude Sonnet 4.6，评测管线全面依赖闭源 API；被分析模型均为开源（ORZ/R1-Distill/QwQ），SAE 训练很便宜，但精确复现其数字需要替换评分器
+- **ICML Spotlight** ｜ CIRBench: Evaluating Large Language Models as LLVM IR Optimizers
+  - 理由：论文主实验在六个主流商用闭源模型上完成——GPT-5、Claude Sonnet 4.5、Gemini 2.5 Flash、Grok 4 Fast、Qwen3-Max-Preview、DeepSeek-V3.2-Exp，全部通过厂商 API 调用并按各家族采样参数生成 k∈{1,5} 个候选；核心结论（Analysis EM/F1、Repair/Refactor 的 Valid@k 与 Equiv@k、Transform 相对 -O3 的加速比分布）都依赖这些不可自持的闭源服务。基准本身与工具链开源，附录 J 另报了三个较小的开源权重模型，但论文的主要结果表与主要论据均由闭源 API 支撑
+- **NeurIPS Oral** ｜ Quantized Reasoning Models Think They Need to Think Longer, but They Do Not
+  - 理由：错误类型学（overthinking 占比 52% 的核心证据）依赖 GPT-5 作为 LLM judge 规模化分类（先人工标注子集、再调 prompt 至 >95% 一致），属闭源 API 依赖；干预方法本身是 training-free、开源模型可做
+- **NeurIPS Oral** ｜ The Attacker in the Mirror: Breaking Self-Consistency in Safety via Anchored Bipolicy Self-Play
+  - 理由：攻击成功率（ASR）的核心评测由 GPT-5.4 Standard（High reasoning）作为 LLM-as-a-judge 判定「实质性有害协助」，属闭源 API 依赖；方法本体（冻结骨干 + 双 LoRA 自博弈）开源可做
+- **NeurIPS Oral** ｜ ParetoSlider: Diffusion Models Post-Training for Continuous Reward Control
+  - 理由：核心实验的数据与评测绑定闭源接口——FFHQ-512 派生的编辑指令集与 1,000 条 T2V 提示均由 Claude 4.6 Opus 生成，图像编辑旗舰对比（Table 7 的 Hypervolume）用 GPT-4o 驱动的 VIEScore 做正交评测，Prompt-Rewriting 基线由 Gemini 3 生成；训练奖励本身为开源模型（PickScore/CLIPScore/Qwen2.5-VL/UnifiedReward-2.0），但完整旗舰结果无法原样复现。次要叠加算力因素：T2V 分支基于 19B 的 LTX-2 + 12B Gemma 3 文本编码器做在线 RL 且作者获 NVIDIA Brev GPU 资助，超出一张 4090 舒适区
+- **NeurIPS Spotlight** ｜ KnowVis: Dual-View Evaluation and Diagnosis of World-Knowledge Grounding in Text-to-Image Models
+  - 理由：评审后端是闭源 API Gemini 3.1 Pro Preview（鲁棒性实验还用 Gemini 3.5 Flash、GPT 5.5），被测的 10 个 T2I 模型也多为闭源商用系统（Nano Banana 2、Midjourney V7、Seedream、Kling 等），基准复现强依赖闭源 API；同时 Generalized Benchmark 的核心评测维度由人类标注者 MOS 打分完成
+- **NeurIPS Spotlight** ｜ Don't Lose Focus: Activation Steering via Key-Orthogonal Projections
+  - 理由：论文的转向效果主实验（Power/Wealth/Corr 及 TruthfulQA 开放式评分）明确使用 GPT-4o 作为 LLM judge 打判分（附录 B.2「除非另有说明，所有转向评估实验均使用 GPT-4o 作为 LLM judge」），复现其主表结果必须依赖该闭源 API；方法本身与算力均无障碍（单张 A100、8B/9B 模型，校准 <5 分钟），但评测环节命中闭源 API 依赖，故降级为 B-闭源API
+- **NeurIPS Spotlight** ｜ STAR-PólyaMath: Multi-Agent Reasoning under Persistent Meta-Strategic Supervision
+  - 理由：标准配置把 Reasoner/Verifier/Meta-Strategist 三个角色全部实例化为 GPT-5.5（xhigh，经 GitHub Copilot CLI 调用），系统性能完全建立在闭源 API 之上；同时证明型基准的评分依赖竞赛奖牌得主与数学博士生的专家人工评审（≥2 名评估者独立打分、分歧讨论解决）。两项命中「①闭源 API 依赖」与「③核心专家评估」，本地一张 4090 无法复现其主结果
+
+### B-交叉学科（49 篇）
+
+- **CVPR Highlight** ｜ Event-based Visual Deformation Measurement
+  - 理由：命中④交叉学科专门数据设备——核心贡献之一是自建事件-帧混合测量系统：Prophesee EVK4 事件相机 + 灰度相机经 50:50 分束镜共光路、信号发生器产生 210Hz 方波硬同步、每次采集前做空间标定，并配合压力/拉伸机等力学加载装置产生 120+ 条挤压/拉伸/弯曲/开裂序列；GT 由 210fps 高速视频经 VDM 算法生成后再人工精修（伴③迹象）。复现或扩展该测量基准必须重建这套「光学计量 × 固体力学」的专门采集链路，一张 4090 无法替代。方法本身为无训练连续优化（作者消融在单张 RTX 4090 24GB 上完成），无闭源 API、无大算力需求
+- **CVPR Highlight** ｜ High-Quality and Efficient Turbulence Mitigation with Events
+  - 理由：命中④交叉学科专门数据设备——两大核心数据集均为自建专门采集链产物：CTTH 用 4K 180Hz 显示器作场景源 + ALPIX-Pizol 分焦面硬件同步混合事件相机（3m 距离）+ 多气源热湍流发生装置 + 可编程滑台/机械夹具制造动态物体；LATH 用 1000mm 长焦（500mm f/4 + 2× 增距镜）在防风帐篷内对 1–8km 外多个真实场景做野外拍摄。大气光学 × 计算机视觉的专门数据获取能力是复现与扩展该工作的前提，一张 4090 无法替代采集端。方法本体为小模型（5.6M 参数、181.7 FLOPs/100 帧），训练虽用 8 张 RTX 3090 但非集群级投入、无闭源 API、无人工标注/专家评估（CTTH 的 GT 来自受控显示的干净图，无需人工标注）
+- **CVPR Highlight** ｜ Wanderland: Geometrically Grounded Simulation for Open-World Embodied AI
+  - 理由：命中④专门数据设备——整套管线的几何基础来自 SkylandX MetaCam Air 手持三维扫描仪（Livox Mid-360 LiDAR + RTK-GNSS + 双 4K 鱼眼相机），且重建依赖厂商闭源软件 MetaCam Studio 的 LIV-SLAM 融合实现；VLN 指令由 Gemini 生成再经人工核验。算力本身不大（单场景 3DGS 训练 + Isaac Sim 渲染，无集群报告），但复现其数据采集/重建需同类多传感器专用设备
+- **CVPR Highlight** ｜ Hoi! - A Multimodal Dataset for Force-Grounded, Cross-View Articulated Manipulation
+  - 理由：论文核心贡献是自建采集系统与数据集：定制Hoi!夹爪集成GelSight Digit触觉传感器、六维力/力矩传感器、标定负载 cell，配合Leica RTC360激光扫描仪、Project Aria眼镜、Qualisys动捕完成标定；数据靠7名演示者人工操作+人工核验标注（铰接类型/轴、3D掩码、语言描述），命中「交叉学科专门数据设备」并叠加「核心人工标注」，故定为B-交叉学科
+- **CVPR Highlight** ｜ Glove2Hand: Synthesizing Natural Hand-Object Interaction from Multi-Modal Sensing Gloves
+  - 理由：命中④交叉学科专门数据设备——核心贡献依赖自研多模态感知手套（每指尖一路连续力传感器 + 全手 12 个 6-DoF IMU）+ 头戴双目灰度相机 + 光学 MoCap（手/手套贴 marker）三件套采集的 HandSense 数据集（5 名被试、戴手套/裸手两轮 session）；辅助命中③：真实感主证据含 5 人用户研究，裸手接触标签为逐帧人工标注。模型侧本身单卡可训（3D 高斯手 + ControlNet/AnimateDiff 扩散修复），但复现其「数据引擎」必须重建「可穿戴传感 × 动作捕捉」采集链路，一张 4090 无法替代；无闭源 API、无集群训练
+- **CVPR Highlight** ｜ RAW-Domain Degradation Models for Realistic Smartphone Super-Resolution
+  - 理由：核心贡献依赖对 8 台智能手机相机逐一做专业标定：显示设备原型（监视器+灰码结构光图案）、每台相机 20 张随机图案×100 张连拍均值、FOV 分 patch 联合优化 4× SR 模糊核，外加色卡标定 ISO{50..3200} 的 HG 噪声模型与 Siemens 星图 MTF 测量；作者自述「kernel and noise calibration requires a specialized capture setup and is somewhat laborious」；评测也需在监视器上翻拍 DSLR 大图获得 RAW-GT 对，属光学/传感器交叉学科的专门数据采集设备
+- **CVPR Highlight** ｜ Generative Diffusion Priors for 3D Mapping of the Dark Universe
+  - 理由：命中④交叉学科专门数据设备——问题本体是宇宙学弱引力透镜质量图重建，先验数据来自 AbacusSummit N-body 宇宙学模拟（单次演化逾 3000 亿粒子），观测端依赖 JWST COSMOS-Web 巡天的视场/星系数密度/形状噪声/测光红移统计来构造 mock 星系目录；正向模型是宇宙学专用方程（共动距离投影 Q、复椭率卷积 P、物质功率谱 P(k) 约束的 Fourier 对角协方差），下游评价也是峰数、Minkowski 泛函、双谱等宇宙学非高斯统计。这些都需要天体物理/宇宙学的专门模拟器与领域知识，非通用 CV 团队可在一张 4090 上自行重建。算法侧本身（DDPM U-Net + DAPS 变体）倒不算大算力
+- **CVPR Highlight** ｜ DENALI: A Dataset Enabling Non-Line-of-Sight Spatial Reasoning with Low-Cost LiDARs
+  - 理由：命中④交叉学科专门数据设备——数据集本体是光学/传感器交叉学科的硬件采集产物：ams TMF8828 消费级 flash dToF LiDAR（约 $10，3×3/8×8、128 时间 bin）+ 电动龙门架（100 个物体位置）+ 中继墙三跳光路 + 反光胶带 + AprilTag 位姿跟踪（2 台 RealSense D435i）+ Mitsuba 3 物理渲染数字孪生，共 72,000 次捕获；没有这套专用采集装置就无法复现数据。模型侧仅为 MLP/1D-CNN/3D-CNN/Transformer 小型监督网络，单卡可训，无闭源 API、无人类标注依赖
+- **CVPR Highlight** ｜ CHIRP dataset: towards long-term, individual-level, behavioral monitoring of bird populations in the wild
+  - 理由：数据集源于瑞典拉普兰 9 年野生长尾姬鹛环志种群监测（Luondua 野外站、Umeå 动物伦理许可 A23-20/A26-13），数据获取依赖专门的野外生物学系统而非公开数据集；身份与行为标注由研究人员用 BORIS 人工编码，属交叉学科专门数据设备，4090 无法复现其核心数据采集环节
+- **CVPR Highlight** ｜ Human-Centric Multi-Exposure Fusion: Benchmark and Bi-level Cognition Distillation Framework
+  - 理由：论文核心贡献之一是 Cog-Expo 数据集——用 Neuracle NSW364 64 导联脑电帽、1kHz 采样对 10 名被试观看多曝光刺激时的 EEG 进行采集（10,800 样本），是神经科学与计算摄影的交叉研究，依赖专门脑电设备与被试用户研究；命中判据④并叠加③。模型训练本身仅单张 RTX 4090，但复现其核心数据贡献必须重建人-脑电实验
+- **CVPR Highlight** ｜ 240FPS Stereo Vision from Monocular Mixed Spikes
+  - 理由：方法的核心是一套专有硬件系统——单目脉冲相机 + 45°平面镜 + 分束镜 + 60Hz LCD 调制器构成的时间光学调制立体采集装置，真实场景数据必须用该自研设备获取（论文自述无公开数据集，需自建仿真管线与实机采集系统）；属于光学/神经形态传感与视觉计算的交叉学科专门数据设备，复现门槛超出纯算法范畴
+- **CVPR Highlight** ｜ Electromagnetic Inverse Scattering from a Single Transmitter
+  - 理由：电磁逆散射（EISP）属计算电磁学专门领域：训练/评测依赖按收发天线配置生成散射场的物理仿真（矩量法、自由空间 Green 函数、16/8/1 发射机布局），真实场景验证使用 Institut Fresnel 微波实测数据库——该数据由专用矢量网络分析仪与微波暗室设备采集，复现还需电磁场理论与专业仿真软件背景；方法本体虽只是单 MLP、算力极低，但数据与验证体系是交叉学科专门供给
+- **CVPR Highlight** ｜ Kaleidoscopic Scintillation Event Imaging
+  - 理由：核辐射成像（闪烁体探测）与 CV 的交叉研究，实验平台为专用硬件组合：SPAD512 单光子雪崩二极管阵列相机、GAGG(Ce)-HL  pyramid 闪烁体（四镜面镀增强反射膜）、1 µCi Co-60 γ 放射源、f/1.2 镜头与遮光暗箱；算法为无学习的 GMM+EM，算力极低，但实验数据必须依赖上述核探测专用设备与放射源采集，属于交叉学科专门数据/设备
+- **CVPR Highlight** ｜ SpiderCam: Low-Power Snapshot Depth from Differential Defocus
+  - 理由：命中④交叉学科专门数据设备——核心贡献是一套自建「跳蛛眼式」差分散焦快照相机：分束镜 + 两颗不同物距的 Himax HM0360 低功耗传感器 + 自研 3D 打印镜筒（FoV 9.4°×7.9°），算法以 SystemVerilog 实现在 Lattice ECP5 LFE5U-85F FPGA 上；整机功耗 624 mW、32.5 FPS 与真实工作距离 0.45–0.97 m 等关键结果只能在实机采集中获得（论文只给 DIY 零件清单，无公开数据集），属计算摄影 × 光学/嵌入式硬件的交叉学科专门采集装置；算法层面无 AI 大模型与训练成本
+- **CVPR Highlight** ｜ Color-Encoded Illumination for High-Speed Volumetric Scene Reconstruction
+  - 理由：命中④交叉学科专门数据设备——核心贡献包含一套自建高速体积采集硬件：8 台全局快门 IDS UI-3240CP 相机（1280×1024、60FPS）由 Arduino Due 统一硬件触发同步，RGB LED 频闪光源用 Arduino 数字 PWM 分通道调脉冲宽度（每通道 6 档强度、216 种组合，每次频闪约 0.083ms、帧内 10 色把 60FPS 提升到 600FPS），并需 24 色 Spyder 色卡逐机颜色标定、背景扣除、LED 颜色字典标定与 COLMAP 视图标定；这是「计算成像 × 电子同步控制」的专门链路，一张 4090 无法替代。方法本体为 Gaussian-Flow 动态 3DGS 的优化式改造，单卡可跑，无闭源 API、无大算力训练、无人类专家
+- **CVPR Oral** ｜ Dual Band Thermal Videography: Separating Time-Varying Reflection and Emission Near Ambient Conditions
+  - 理由：命中④交叉学科专门数据设备——实验依赖两台 FLIR Boson 长波红外热像仪、FW103H/M 电动滤光轮与 8.5/9.5/10.6/12.1µm 窄带通滤光片组成的多光谱采集装置，以及 TC-08 热电偶数据记录仪做接触式温度真值；反射/发射分离的真实场景数据（咖啡壶加热、玻璃上指纹、镜面手掌印等）必须在这套热成像+接触测温的专门装置下采集，一张 4090 无法替代。方法本身是纯优化（不训练网络），无闭源 API、无人类专家标注
+- **CVPR Oral** ｜ MetaSpectra+: A Compact Broadband Metasurface Camera for Snapshot Hyperspectral+ Imaging
+  - 理由：命中④交叉学科专门数据设备——核心贡献是一台自定义超表面相机：双层超表面（分束 M0 + 色散控制 M1–M4，SiN 纳米柱阵列、300nm 纳米单元、775nm 高度）需委托 SNOChip 用定制超表面加工服务制造，配合 400mm 物镜/12mm 目镜/电动滤光片/3D 打印机构成整机；真实场景验证（高光谱重建、HDR、偏振）必须在该自研光学装置下采集，一张 4090 无法替代纳米加工与光学装调能力。算法部分（DWDN/DDPM）虽轻量且数据全部公开，但依附于该硬件存在
+- **CVPR Oral** ｜ NOWA: Null-space Optical Watermark for Invisible Capture Fingerprinting and Tamper Localization
+  - 理由：需要设计并制造定制相位掩膜（双光子光刻）与真实相机原型（Canon 5D + 50mm 镜头）并做 PSF 测量标定，属光学工程 × 深度学习的交叉学科专门设备依赖；训练在单张 H100 80GB 上完成
+- **CVPR Oral** ｜ Hearing the Room Through the Shape of the Drum: Modal-Guided Sound Recovery from Multi-Point Surface Vibrations
+  - 理由：实验采集依赖专用激光散斑振测平台——HOLOEYE 分束器生成 10×10 光点阵、22,000 fps 高速相机（仅读出 10 个 ROI）、主动激光照明、扬声器与校准声源，属于光学-声学交叉学科专门数据设备；算法本体轻量（RTX 4090 上优化约 27 s），但缺少该采集装置无法复现主要实验
+- **CVPR Oral** ｜ Breaking the Scalability Limit of Multi-Projector Calibration with Embedded Cameras
+  - 理由：算法本身（Zhang 标定 + 单应 + RANSAC + MTF 评估）算力极低，但全部实验结论依赖自研实体硬件系统：把 4 台树莓派广角相机（4608×2592）嵌入 470×320mm 亚克力标定板并加 ND 滤光片，配合 2～25 台投影机（Optoma/BenQ）、外部 Canon/Basler 相机在真实物理环境采集数据，且无公开数据集；复现必须搭建投影-相机硬件阵列并现场测量，非一张 RTX 4090 能覆盖，故判 B-交叉学科
+- **CVPR Oral** ｜ OccuFly: A 3D Vision Benchmark for Semantic Scene Completion from the Aerial Perspective
+  - 理由：命中④交叉学科专门数据设备——数据来自两台 DJI UAV（Phantom 4 RTK / Mavic 3 Enterprise）在 Ingolstadt 9 个场景、30/40/50m 三种高度、春夏秋冬四季的双重网格航摄，依赖机载 GNSS/IMU RTK 位姿与摄影测量 SfM+MVS 重建链路；语义 GT 仍需对 <10% 图像逐帧人工 2D 标注再 lift 到点云。数据集已开源（模型侧实验可在一张 4090 做），但复现数据本身须有无人机采集能力，超出预算，故判 B-交叉学科
+- **CVPR Oral** ｜ AT-VLA: Adaptive Tactile Injection for Enhanced Feedback Reaction in Vision-Language-Action Models
+  - 理由：核心实验依赖真实机器人硬件（AgiBot Genie1 双臂 + Xense 触觉夹爪 + VR 遥操作）采集 30–50 条演示/任务并在线评测，且触觉门控标签需人工逐帧标注接触/非接触；属交叉学科专门数据设备与人类标注依赖，无法仅靠一张 4090 复现
+- **CVPR Oral** ｜ OLATverse: A Large-scale Real-world Object Dataset with Precise Lighting Control
+  - 理由：核心贡献为大规模真实物体光照控制数据集，采集依赖专门光场装置——35 台 RED Komodo 6K 相机 + 331 个 RGBAW 可控 LED 的 lightstage 穹顶、偏振滤镜与定期标定会话；并需人工掩码修正（95% 自动成功率+失败案例人工 UI 修复），属交叉学科专门数据设备依赖，一张 4090 无法复现数据采集
+- **CVPR Oral** ｜ POLAR: A Portrait OLAT Dataset and Generative Framework for Illumination-Aware Face Modeling
+  - 理由：命中红线④——核心贡献之一是大规模 OLAT 数据集，其采集依赖专门光电硬件：156 颗可单独控制的 LED 近球分布 Light Stage + 32 台同步相机、逐灯点亮采集（每人数千帧 4K），并做 HDR 能量标定与 diffuse/specular 分离合成；220 人规模的数据无法由公开数据替代或算力弥补。模型侧（VAE+条件 U-Net flow，预训练 VAE 为 SD 系）本身在一张 4090 内可训，故仅按④降级
+- **CVPR Oral** ｜ Relightable Holoported Characters: Capturing and Relighting Dynamic Human Performance from Sparse Views
+  - 理由：训练阶段强依赖自建多视角 lightstage 采集系统（40 台同步相机 + 可编程 LED 面板 + >1000 个 Laval Indoor HDR 环境光），属专门成像采集设备；方法为逐身份训练，复现需该硬件或其计划公开的数据集，超出常规 4090 实验条件
+- **ICLR Oral** ｜ RealPDEBench: A Benchmark for Complex Physical Systems with Real-World Data
+  - 理由：命中④交叉学科专门数据设备——真实世界数据的核心是循环水洞+PIV 粒子图像测速系统（荧光微球、连续激光片光、高速相机、PIVLab 后处理）与旋流燃烧器的 OH* 化学发光成像（质量流量控制器、NH3/CH4/空气配比、燃烧焰锋相机）等流体/燃烧专门实验装置；模型与数据本身开源，复跑基线可行，但论文核心贡献（真实实验数据的采集）依赖一张 4090 无法替代的学科装置与测量经验
+- **ICML Oral** ｜ FLIP2: Expanding Protein Fitness Landscape Benchmarks for Real-World Machine Learning Applications
+  - 理由：核心贡献是蛋白适应度基准，七个新数据集全部来自湿实验测量（深度突变扫描、微流控筛选、生长选择实验、组合饱和突变等），数据生产依赖分子生物学专门设备与蛋白工程 workflow，属于典型交叉学科专门数据；虽然数据已 CC-BY 4.0 公开、模型侧（最大 650M pLM 微调/LoRA）在一张 4090 内，但任何新 landscape 的扩展都必须重做湿实验，无法用算力替代。数据源自 van der Flier/Gantz/Thomas/Escobedo/Karasuyama/Zarin & Lehner 等团队的实验研究
+- **ICML Oral** ｜ Solving Time-Dependent Differential Equations with Physical Dynamical Systems
+  - 理由：核心贡献是「算法–模拟电路」协同设计：DS-TS 的权重被映射为可编程电导阵列、SDN 用对数域电流镜电路实现、HTI 用电容-Gm 积分器链，评估依赖 Cadence 180nm CMOS 混合信号仿真与电路级噪声表征（电阻/MOS 热噪声），完整复现需要集成电路设计工具与流片/测试条件
+- **ICML Oral** ｜ Disentangling Latent Risk Pathways via Bayesian Hypergraph Inference
+  - 理由：真实世界验证基于 UK Biobank（N≈277,291，66 种慢性病），该队列属受控访问的生物医学专门数据——需机构申请、伦理审批与使用许可（论文应用编号 176775），非公开可下载资源；合成实验虽全部开源，但论文的核心卖点（罕见病风险估计与通路发现）依赖该真实队列
+- **ICML Oral** ｜ Distributional Inverse Reinforcement Learning
+  - 理由：三大实证支柱之一（第 6.2 节，摘要明列的 real-world neurobehavioral data）使用 Markowitz et al. 2023 的小鼠自由探索轨迹 + 背外侧纹状体多巴胺荧光记录（159 条状态-动作序列），该数据依赖神经科学专用的在体光纤光度/钙成像记录设备与动物实验条件，无法用 GPU 预算复现或扩展；网格世界与 MuJoCo/D4RL 部分则完全公开廉价。综合判定命中④交叉学科专门数据设备
+- **ICML Spotlight** ｜ NeuronCtrl: Geometry-Aware Safe Closed-Loop Generative Control for Neuronal Microenvironment Dynamics
+  - 理由：论文核心是计算神经科学的闭环神经调控控制：三个评测基准 DBS3D（深部脑刺激β抑制）、ECS3D（胞外反应-扩散）、KDyn3D（星形胶质钾调控）均由高保真生物物理仿真器生成，依赖 NEURON 类电生理/离子通道/电缆方程/形态学图等交叉学科专用仿真管线与领域参数设定，复现或扩展必须接入该领域专门数据（非通用 ML 数据集）；方法虽开源且模型规模小，但落地价值绑定神经调控应用场景。无闭源 API、无大规模预训练、无人类受试者评估
+- **ICML Spotlight** ｜ WestWorld: A Knowledge-Encoded Scalable Trajectory World Model for Diverse Robotic Systems
+  - 理由：依赖机器人学专门数据与设备——89 个仿真+真实机器人环境（UniTraj/Open X-Embodiment）预训练、Isaac Gym 类模拟器数据管线，并在真实 Unitree Go1 四足机器人上完成 MPPI 部署演示；复现核心结果需要机器人仿真器与真机/硬件在环条件
+- **ICML Spotlight** ｜ Mind-Omni: A Unified Multi-Task Framework for Brain-Vision-Language Modeling via Discrete Diffusion
+  - 理由：脑机接口方向依赖专门神经影像数据——NSD 8 被试 fMRI（约 1.3 万视觉皮层体素）、MNI152 配准与 FSL 管线；复现核心实验必须获得 fMRI 采集/授权数据与神经验证指标，命中「交叉学科专门数据设备」
+- **ICML Spotlight** ｜ OXE-AugE: A Large-Scale Robot Augmentation of OXE for Scaling Cross-Embodiment Policy Learning
+  - 理由：核心贡献之一的真机实验（贡献 4、摘要头条数字 24–45%）在真实 Franka 机械臂 + 定制改装 Robotiq++ 夹爪上完成，需机器人实验室专门硬件；AugE-Toolkit 的仿真回放/数据增强与 OXE-AugE 数据集本身无需硬件即可复现，π0 为 ~3B 全参微调、OpenVLA 为 LoRA，均无集群训练，无闭源 API 与人工评估
+- **ICML Spotlight** ｜ Learning Biophysical Models of Large-Scale Multineuronal Data to Enable Precise Neurostimulation
+  - 理由：论文的核心数据来自分离猕猴视网膜的 512 电极高密度 MEA 在体/离体电生理记录与多电极电刺激实验（湿实验室、动物组织、IACUC 协议），属于神经工程交叉学科的专门数据采集设备与实验流程；虽然计算本身（可微 HH 仿真 + SBI/梯度拟合）规模不大、可在单卡完成，但真实数据验证无法用公开数据替代，故判为 B-交叉学科
+- **ICML Spotlight** ｜ Chamaileon: Cross-Context Binder Design with Contextualized Modeling and Mixed Sampling
+  - 理由：蛋白结合体（binder）设计属结构生物学专门领域：数据来自 PDB/CoDNaS 并需生物物理过滤规则，评测依赖 AlphaFold-Multimer 的 ipAE/pLDDT/scRMSD 与 Foldseek/TM-score 等专门工具链；训练动用 8×A100(80GB) 集群 88 epochs，同时命中大算力信号，但以交叉学科依赖为主判定
+- **ICML Spotlight** ｜ EgoTactile: Learning Grasp Pressure for Everyday Objects from Egocentric Video
+  - 理由：命中红线④：核心贡献 EgoTactile 基准的采集依赖专门硬件——162 taxel 全手触觉手套（0–350N、~17Hz）、DJI Action 5 Pro 颈/头双机位、绿幕受控环境、15Hz 软件同步系统，并需要 12 名受试者按节拍器协议采集 768 段视频（伦理审批+书面知情同意）；这是触觉/机器人方向的专门数据设备，非纯软件可复现。次要证据：训练用 2×NVIDIA A800(80GB) 微调 SVD img2vid-xt（3D U-Net），超出一张 4090 常规容量
+- **ICML Spotlight** ｜ HDFlow: Hierarchical Diffusion-Flow Planning for Long-horizon Tasks
+  - 理由：核心评测包含真机实验——Franka Research 3 机械臂 + 3×RealSense 435 相机 + 遥操作末端控制装置，每任务采集 50 条真机演示并微调世界模型与规划器（Table 4、Figure 3），属机器人实验室专门硬件与数据采集条件；仿真部分（FurnitureBench/RLBench/OGBench）与模型训练本身算力不高，无闭源 API / 人类专家评估依赖
+- **ICML Spotlight** ｜ SCALE: Self-uncertainty Conditioned Adaptive Looking and Execution for Vision-Language-Action Models
+  - 理由：命中④——论文主实验之一（Table 5，摘要所列的 real-world benchmark）在 UR10e 六轴机械臂 + Robotiq 2F-85 夹爪 + Meta Quest 3 遥操作采集的 144 条演示上完成，属于机器人学专门硬件与人在回路数据采集；仿真部分（LIBERO/SIMPLER/LIBERO-PRO）本身可复现，方法为免训练单步推理、无闭源 API、无人类专家评估，训练侧仅 LoRA/小模型微调，故按④降级
+- **ICML Spotlight** ｜ A Factorized Low-Rank RNN Framework for Uncovering Independent Neural Latent Dynamics and Connectivity
+  - 理由：计算神经科学工作：真实数据验证依赖猕猴 M1 电生理记录（Gallego 2020，154 神经元）与合作者实验室新采的小鼠背侧皮层电压成像数据（JEDI-1P 探针 + 30Hz 气吹刺激的行为任务，§4.2–4.3），属交叉学科专用数据与活体成像设备，非一张 4090 可复现资源；方法本身（部分相关罚的因子化低秩 RNN）为通用 ML，可在合成与公开神经数据上验证
+- **ICML Spotlight** ｜ Real-World Unsupervised Models Generalize to Predict Brain Responses to Out-of-Distribution Stimuli
+  - 理由：核心评测完全建立在人类神经影像数据之上——auditory 用 NH2015（n=8）/B2021（n=20）两个 3T fMRI 数据集，visual 用 7T fMRI（Coggan&Tong 2023）、Bracci 2019 与 Brain-Score，另有婴儿头戴相机纵向语料 SAYCam；这些数据依赖 MRI 扫描设备与发育神经科学采集流程，属于典型的交叉学科专门数据依赖（作者只用现成预训练模型与公开脑数据，未使用闭源 API、未自训大模型）
+- **ICML Spotlight** ｜ TD3B: Transition-Directed Discrete Diffusion for Allosteric Binder Generation
+  - 理由：核心监督与评测都来自药理学/结构生物学专门数据：功能方向标签整理自 IUPHAR/BPS Guide to Pharmacology 的激动/拮抗实验标注，结合作用取自 SKEMPI 2.0 的实验 Kd，负样本扩增依赖 RFDiffusion、靶标表示用 ESM2、结构案例用 AlphaFold3 预测，训练在 8×A100 DDP 上完成；属于典型的 AI+药理/蛋白设计交叉学科专门数据依赖（方法本身为序列离散扩散，无闭源 API、无用户研究）
+- **NeurIPS Oral** ｜ BrainWorld: Modeling Whole-Brain Functional Dynamics through Predictive 4D fMRI Generation
+  - 理由：全脑 4D fMRI 生成研究，依赖 22 个 fMRI/sMRI 神经影像数据集（HCP、SALD、CineBrain、ABIDE、ADNI 等）及 MNI152 配准、TR 重采样、去颅骨等神经影像预处理流水线，属交叉学科专门数据依赖；模型本身很小（VAE 3.56M + DiT 116.5M），虽非大算力，但数据与领域工作流超出通用 ML 实验室能力范围
+- **NeurIPS Oral** ｜ A multi-scale information geometry reveals the structure of mutual information in neural populations
+  - 理由：系统神经科学研究，核心实证依赖清醒猕猴 V1/V4 大规模电生理记录数据集（Papale et al.）与视觉神经科学实验范式；数据获取需颅内电极记录等专门设备与动物实验条件，属交叉学科专门数据依赖。方法本身（多尺度 Fisher + 扩散模型估计、InceptionV3/ResNet 编码模型）算力很轻，但复现结论绕不开该专门数据
+- **NeurIPS Oral** ｜ CausalBind: Causal Modeling and Learning for Protein-Molecule Virtual Screening
+  - 理由：AI for drug discovery（蛋白–分子虚拟筛选），依赖专业生物数据库（DUD-E / LIT-PCBA / DEKOIS 2.0 / ChEMBL / BindingDB / PDBBind）、结构编码器 Uni-Mol 与蛋白语言模型 ESM2，且训练用 4×A100；属交叉学科专门数据与设备
+- **NeurIPS Spotlight** ｜ PULSE: A Synchronized Five-Modality Dataset for Sensorimotor Coordination in Long-Horizon Daily Activities
+  - 理由：贡献是搭建多模态传感器数据集：依赖 Qualisys 光学动捕、Myo 表面肌电臂环、Dikablis 3 双目眼动仪、10 枚穿戴 IMU、定制 50 通道指尖压力阵列等专用实验设备，并以 40 名志愿者人体实验采集（含伦理审查、逐段人工复核标注），命中「交叉学科专门数据设备」，同时涉及核心人工标注/人类被试研究；模型侧本身轻量
+- **NeurIPS Spotlight** ｜ Mechanistic Interpretability Needs Philosophy
+  - 理由：这是 NeurIPS 2026 Position Paper Track 的哲学 × 机制可解释性交叉论文：全文无实验、无模型、无数据，核心贡献依赖哲学文献与概念分析（机制解释、表征载体/内容、说谎与欺骗的定义、AI「信念」判据等），其推进需要哲学专业训练而非 GPU；命中标准④交叉学科专门知识依赖
+- **NeurIPS Spotlight** ｜ Tactile MNIST: Benchmarking Active Tactile Perception
+  - 理由：命中④交叉学科专门数据设备——真实触觉数据集是论文四大贡献之一，其采集依赖 GelSight Mini 视触觉传感器 + Franka Research 3 机械臂（12×12cm 网格下压、法向力>5N 停止）+ 600 个 3D 打印数字模型（每 76,800 次接触更换凝胶垫），属机器人触觉专门硬件与数据采集 workflow；仿真基准、CycleGAN 训练与 RL 基线本身在一张 4090 内可行且数据已开源，但「扩展新的真实物体/新场景」必须重做该物理采集，无法用算力替代，与库内 RealPDEBench 等 B-交叉学科判定先例一致
+- **NeurIPS Spotlight** ｜ Beyond Sparse Captions: Aligning Slide-Level Text and Patch-Level Vision in Pathology
+  - 理由：命中④交叉学科专门数据——训练核心为 335,645 例来自 MGH/BWH 病理档案的 WSI+诊断报告（IRB 批准、回顾性、去标识化、未公开释放，且明确不含任何公共数据集）；病理 WSI 的采集（扫描仪）与临床报告生成属医疗专门流程，无法用算力替代。算力本身极轻（3×RTX 3090、预计算特征上微调文本编码器），无闭源 API（Qwen3-14B 本地部署）、无核心新增人工标注（训练直接用常规诊断报告）
+
+### B-人类专家（25 篇）
+
+- **ACL Best Resource Papers** ｜ Audio MultiChallenge: A Multi-Turn Evaluation of Spoken Dialogue Systems on Natural Human Interaction
+  - 理由：基准的核心资产是 47 名付费真人贡献者即兴录制的 452 段 15 小时自然语音（含道具/场地环境音设计）、逐条人工撰写的 1,712 条原子 rubric、训练审核员+独立审计员 QC、以及人类评分员与 LLM-as-a-Judge 的对齐验证；且主榜单评测依赖 Gemini 3 Pro / GPT-5 / Claude Opus 4.5 / o4-Mini 等闭源 API。复现核心数据集必须重新组织真人录音与人工标注，无法仅靠一张 4090 完成
+- **CVPR Highlight** ｜ Composing Concepts from Images and Videos via Concept-prompt Binding
+  - 理由：命中③核心用户研究——主表 Table 1 的 Concept/Prompt/Motion/Overall 四项得分由 28 名志愿者的 5 分制打分构成（Overall 相对 DualReal +54.67% 是关键卖点），消融 Table 2 也完全依赖另外 24 名志愿者复评；虽然训练在单张 RTX 4090 上完成（Wan2.1-T2V-1.3B，每阶段 2,400 步）、VLM 提示多样化用的是开源 Qwen2.5-VL、数据为 DAVIS + 网络公开素材，但复现其主结论必须重新组织人群评测。非闭源 API、非交叉学科、非集群算力
+- **CVPR Highlight** ｜ When Robots Should Say ''I Don't Know'': Benchmarking Abstention in Embodied Question Answering
+  - 理由：命中③核心人工标注/用户研究——基准本体即人工产物：50 人问卷（500 条真实查询）归纳五类弃权分类法，标注员为每类歧义逐条改写 OpenEQA 问题并做帧级因果证据标注、再由两名标注员复核，共 1,636 条弃权样本 + 16,360 条 QA；主结论对比的人类弃权召回率 91.17% 亦来自人工。辅助命中①：响应正确性与弃权识别的自动评测用 GPT-4o 做 LLM-as-Judge（另抽 300 样本人工验证）。算力不是瓶颈（Qwen2.5-VL-7B SFT 等单卡可训）
+- **CVPR Highlight** ｜ Anchoring and Rescaling Attention for Semantically Coherent Inbetweening
+  - 理由：命中③核心用户研究——论文明言自动度量无法可靠评估其两大目标（语义保真与节奏稳定），Table 2 把 10% 样本（81 帧）的人类评分 FC/SF/PS 列为各方法对比的关键证据列（Ours 4.38/4.27/4.34 全面领先 Wan 的 3.50/3.69/3.65），复现其核心主张须重新组织人群评测；辅助命中①：TGI-Bench 的 220 条视频文本描述由 GPT-4.1 生成后人工复核。方法本身免训练、基于开源 Wan2.1-FLF2V，推理开销大但一张 4090 经量化/降分辨率可承担，无集群训练
+- **CVPR Highlight** ｜ Video Generation with Stable Transparency via Shiftable RGB-A Distribution Learner
+  - 理由：命中③核心用户研究——透明质量没有任何自动度量可用（论文明言现有指标不支持 RGB-A），Table 2 的 transparency/overall 平均秩排名即各方法对比的核心证据（Ours 1.23/1.11 对基线 2.51–4.29），复现其「稳定透明」主张须重新组织人群评测；辅助命中①：主表 Table 1 的 Text Alignment 与 Naturalness 两列由 GPT-4o 担任 VLM 裁判。模型侧为 Wan2.1-T2V-14B + DoRA rank 32 微调 1,750 步、VAE 75K 步（LoRA 级后训练，一张 4090 可降阶复现），数据来自 10 个图像抠图 + 3 个视频抠图公开数据集与网络素材，非交叉学科设备
+- **CVPR Highlight** ｜ Towards Human-Like Robot Handwriting via Contour-Aware Generation
+  - 理由：命中③核心人工标注——核心贡献之一的 CHTR-110K 数据集（110,540 样本）虽由半自动流水线（SDNet 笔画抽取 + CNN-LSTM 轨迹生成）产出，但作者明确招募 5 名志愿者做人工后处理纠正错误、过滤无法还原笔画轮廓的序列，累计约 1,500 人时；论文的轮廓感知轨迹定义与模型训练都建立在该人工精标数据上，复现需重付同等人力。方法本身仅需单张 RTX 4090 训 300k 迭代，无闭源 API、无大算力、不属交叉学科（书法机器人仅为演示载体）
+- **CVPR Highlight** ｜ PerpetualWonder: Long-Horizon Action-Conditioned 4D Scene Generation
+  - 理由：方法本身免训练、复用开放权重组件（GEN3C/Genesis/Go-with-the-Flow/SAM2/COLMAP），算力无压力；但论文核心主张「物理合理性/运动保真度」的量化证据来自 Table 2 的 2AFC 真人偏好研究（对比 7 个基线、约 70–90% 胜率），属核心用户研究环节，独立复现需重新招募受试者，命中条件③，故判 B-人类专家。WorldScore 自动指标（Table 1）与消融为辅助证据，无法替代该环节
+- **CVPR Highlight** ｜ FoleyDesigner: Immersive Stereo Foley Generation with Precise Spatio-Temporal Alignment for Film Clips
+  - 理由：论文核心验证包含离线 12 人与在线 53 人的用户听感评测（§5.4），SRS/CCS 等电影感指标也依赖音频 MLLM 打分；此外 DiT+VAE 需在 A6000 上从头训练、FilmStereo 空间描述由 GPT-4 生成，均超出「一张 4090 复现全链路」的舒适区
+- **CVPR Highlight** ｜ CURVE: A Benchmark for Cultural and Multilingual Long Video Reasoning
+  - 理由：基准的立身之本是 18 个语种本地专家人工撰写的 2400 条「问题–答案–推理链」数据与两轮校准/审计流程（含 50% 复核、独立作答），并另招募新一批本地人类评测者建立基线；自动评分又依赖闭源 Gemini-2.5-Pro/Flash。核心交付物无法用 4090 或开源模型替代
+- **CVPR Highlight** ｜ Seeing the Scene Matters: Revealing Forgetting in Video Understanding Models with a Scene-Aware Long-Video Benchmark
+  - 理由：命中③核心人工标注——第一核心贡献 SceneBench 的 8,903 条 QA 全部来自多阶段人工流水线：标注员先按叙事连贯性切分场景、再由第二名标注员复核时间边界，随后逐条撰写剧情向问答并记录「定位答案所需时间」，每条标注至少再经一名独立审核者验证事实正确性；评论标注需多人共识且明令排除通用评论，I-VQA 还要求同推理类别的干扰项人工构造以防语言先验投机。复现其基准本体必须重付同等人力。方法侧无闭源 API 依赖（Scene-RAG 用 InternVideo2 / Qwen-Audio2 / Qwen3 / 开源 7B VLM）、无大规模训练（全程单张 H800 80G 推理），故主判据落在人类专家标注
+- **CVPR Highlight** ｜ FabricGen: Microstructure-Aware Woven Fabric Generation
+  - 理由：命中③核心用户研究——主对比 Table 1 由 CLIP Score 与 64 人偏好评测共同构成（Ours 82.55% vs MatFuse 1.43% / DressCode 16.02%），WeavingLLM 消融 Fig.8 再以 60 名参与者的 PREF 作为关键证据列（71.2%/79.7% vs GPT-5 的 11.9%/18.6%），「真实感/细节更丰富」这一核心主张须重新组织人群评测；辅助说明：GPT-5 仅作消融基线非运行依赖，训练全在单张 RTX 4090 完成（FLUX.1-dev+LyCORIS、Qwen2.5-14B-it+QLoRA 均为参数高效微调），数据为自采 600 张无微观结构纹理 + Handweaving.net 公开 1,142 份织造意匠图，无闭源 API 依赖、无集群算力、非交叉学科设备
+- **CVPR Oral** ｜ Plant Taxonomy Meets Plant Counting: A Fine-Grained, Taxonomic Dataset for Counting Hundreds of Plant Species
+  - 理由：核心贡献是 10,000 张图、678,050 个点标注 + 30,000 框的数据集，80% 标注由专业团队历时 3 个月从零创建，物种鉴定需植物分类学专家知识并经三轮人工复核——复现该数据集级别的标注远超一张 4090 的自动化能力
+- **CVPR Oral** ｜ The SA-FARI Dataset: Segment Anything in Footage of Animals for Recognition and Identification
+  - 理由：命中③核心人工标注——11,609 段相机陷阱视频全部经 2–4 名标注员逐段确认物种、并由人工在 SAM 3 数据引擎环路中检查/修正/补全逐帧 masklet（16,224 个个体身份、942,702 个框与掩码），物种鉴定依赖保护生物学专家知识；数据集论文的标注即核心贡献，一张 4090 无法重建。另含④交叉学科属性（4 大洲 741 个野外相机陷阱点位、10 年跨机构采集）与 SAM 3 微调等重算力评测项，但判定主因为人类专家标注
+- **CVPR Oral** ｜ ImmerIris: A Large-Scale Dataset and Benchmark for Off-Axis and Unconstrained Iris Recognition in Immersive Applications
+  - 理由：核心贡献是大规模数据集构建，依赖 546 名志愿者被试研究（IRB 审批、知情同意）、4,052 张瑕疵样本人工目检剔除、6 类质量退化维度的人工评分标注与阈值划分，以及 8 套评测协议中大量人工配对设计；属核心人工标注/用户研究，一张 4090 无法复现数据采集与标注环节
+- **ICLR Oral** ｜ TTSDS2: Resources and Benchmark for Evaluating Human-Quality Text to Speech Systems
+  - 理由：核心贡献是一整套「以人类主观听测为金标准」的评测资源：用 Prolific 招募 200 名母语标注者、收集 11,846 条 MOS/CMOS/SMOS 评分并据此验证指标相关性，且扩展到新领域/新语言时必须重新组织听测；这属于典型用户研究依赖。指标本身与流水线可自动运行，但复现/扩展其「人类质量」结论无法脱离人工标注
+- **ICLR Oral** ｜ Latent Fourier Transform
+  - 理由：命中③核心用户研究/专家评估——论文第 4.4 节用 Prolific 招募 29 名「自认为音乐人」的受试者完成 12 题成对偏好评测，并以 Kruskal-Wallis + Wilcoxon 检验作为 LATENTFT 在音质与「融合能力」上胜过 ILVR/Cross Synthesis/VampNet 的关键证据（附录 A.7、Table 8）；音乐生成质量的主观评估本质依赖人类听觉判断，外部复现需要重新组织人群试听。其余条件均满足：训练为扩散自编码器（700k 迭代 / 4×L40S / 逻辑 batch 1024），属中等算力，4090 可降 batch 复现；使用 MTG-Jamendo 等公开数据与开源 DAC/BigVGAN，无闭源 API、无交叉学科专门设备
+- **ICML Oral** ｜ Strategic Navigation or Stochastic Search? How Agents and Humans Reason Over Document Collections
+  - 理由：MADQA 的 2250 道题全部由专业数据供应商 20 名标注员在 800 份异构 PDF 上人工撰写并两步校验（>1200 小时专业工作），核心贡献之一是让真人在同一 BM25 界面上完成搜索并记录完整轨迹的用户研究；同时主实验大量调用 GPT-5 / Gemini / Claude 等闭源前沿模型做 API 评测。数据集构建与基线研究均无法用 4090 复现。
+- **ICML Oral** ｜ PhenoBrain: Phenotype-Conditioned Long-Range Communication for Multi-Modal Brain Network Analysis
+  - 理由：核心输入之一的文本表型是「由领域专家构建的临床叙述」（§2.3.1），且消融显示去掉文本模态后 ABIDE ACC −7.02%、PIXAR ACC −22.2%——专家撰写的叙述是核心模态而非可选附加；数据集本身基于 fMRI 脑网络 + 临床表型的交叉学科专门数据。模型侧很轻（单张 RTX 5090、200 ROI 的小 Transformer/GNN），但要把方法扩展到新疾病/新中心，必须由临床专家重新撰写叙述并采集影像，无法用算力替代。
+- **ICML Spotlight** ｜ Beyond Theorem Proving: Formulation, Framework and Benchmark for Formal Problem-Solving
+  - 理由：三个基准（FormalMath500 / MiniF2F-Solving / PutnamBench-Solving，共 1086 题）全部经「专家在环」流水线构建——形式化后由两名专家逐条人工审查并修订（修订率 46.77%/22.93%/4.94%），RPE 指标又用 300 条人工标注的正确性标签做对齐验证（Cohen's κ=0.9732）；Lean 形式化本身是需要专业训练的核心数据劳动，无法用算力替代。辅助证据：D-FPS 主实验通过 API 调用闭源 DeepSeek-V3.2 与 Claude Sonnet 4.5（命中条件①）
+- **ICML Spotlight** ｜ RelaxFlow: Text-Driven Amodal 3D Generation
+  - 理由：AmbiSem-3D 基准由 3 名标注员人工策划、无唯一真值，其关键证据是 32 名志愿者的用户研究（Overall Preference 68.52%）；核心结论依赖人工标注/用户研究支撑，命中第③条
+- **ICML Spotlight** ｜ Position: Deciphering the Functions of DNAs, RNAs, and Proteins Should Consider Multi-Modal Large Language Models
+  - 理由：这是立场论文，但其用于支撑核心主张的关键证据是对 200 个 Swiss-Prot 蛋白的功能预测做「人类专家 0–2 分评估」（Figure 1a，据此宣称 ProteinChat 超过 GPT-4 十倍以上），属于「核心人工标注/专家评估」；同时对比实验以闭源 GPT-4 为基线，交互式多轮对话亦依赖用户参与。其提议系统（ALPFM 在 65M 序列上预训练等）属前瞻设想而非本文已完成的训练任务，故主判据落在第③类人类专家
+- **ICML Spotlight** ｜ Manifold-Optimal Guidance: A Unified Riemannian Control View of Diffusion Guidance
+  - 理由：命中红线③：论文把用户研究作为核心实证之一——N=37 人（15 名 CV/生成式 AI 专家 + 22 名普通用户）的盲测 2AFC 实验共 2,960 次对比（附录 E，含 Fleiss κ 与二项检验），另加 10 人专家组的 600 次对比（vs APG/CFG++）；这类人工感知评估无法用自动指标或一张 4090 复现。方法本身（免训练、即插即用）与推理算力在预算内，模型全为开源权重
+- **ICML Spotlight** ｜ A Distributional View for Visual Mechanistic Interpretability: KL-Minimal Soft-Constraint Principle
+  - 理由：论文核心的评估协议是盲评可解释性研究：4 名人类评分者 + GPT-5.4 与 Gemini-3-flash-lite 两个闭源 API 担任 AI 评分者（Table 4/6），且复现需在 DINOv3 ResNeXt-Large 的 100 万张 ImageNet 激活上训练 transcoder（SAE）并用 ImageNet-256 扩散模型逐步采样；方法本身（KLSC+EnergyDPS）理论上无闭源依赖，但验证其贡献的关键证据来自人类/AI 专家评分，故降级
+- **NeurIPS Oral** ｜ HABIT: Human-Aware Behavior and Interaction Training Dataset for Robot Manipulation
+  - 理由：命中③核心人工依赖：数据集本体由 10 名人类操作员通过 VR 遥操作采集 10,563 条「人在场」演示（164 小时），且全部评测需同一名人类搭档现场执行任务（每格 20 trials，含手势指向、肢体避让等人在环交互），OOD 评测还依赖不同体型的真人；数据与评估都无法脱离人类受试者与 Franka 双臂硬件复现
+- **NeurIPS Oral** ｜ Can LLM Agents Respond to Disasters? Benchmarking Heterogeneous Geospatial Reasoning in Emergency Operations
+  - 理由：基准构建的核心资产依赖专家人工：515 个任务全部由遥感/灾害管理领域专家撰写，配套专家核验的 gold 工具轨迹共 3,500 步，标注阶段还以人工标注的 GT-mask 替换感知调用（GT-mask replay 不向智能体开放）；评测侧虽本地跑通了开源模型（含 Gemma-4-31B 等），但主榜单头部成绩来自 GPT-5.4 / Claude-Sonnet-4.6 / Gemini-3.0-Flash / Grok-4.1-Fast 等闭源 API，且 Qwen3.5-397B、Qwen3-VL-235B、GPT-OSS-120B 等开源被测模型亦超出一张 4090；数据为公开灾害影像，工具链自建
+
+## 三·补、单卡边界清单（52 篇，A维持但官方满配超出一张 4090）
+
+> 这些论文核心机制可在单张 RTX 4090（24GB）降配验证，但原文字面算力/显存超出；适合作为「先小规模验证机制」的候选，不宜原规模复现。
+
+- **ACL2026_Outstanding Papers_90103** ｜ From Local to Global: Revisiting Structured Pruning Paradigms for Large Language Models
+  - 边界说明：纯后训练结构化剪枝研究：不更新权重、无需预训练，重要度由一阶梯度在少量校准数据上算出；实验规模 Llama2-7B/13B、Llama3-8B、Mistral-0.3-7B、Qwen3-8B，原文单卡 H100 即可跑 7–8B；全程使用开源模型与公开数据集（C4/WikiText2/GSM8K/CMQA），无闭源 API、无核心人工标注、无交叉学科设备。1
+- **CVPR2026_Highlight_2968** ｜ AMB3R: Accurate Feed-forward Metric-scale 3D Reconstruction with Backend
+  - 边界说明：冻结 VGGT 前端、仅训练轻量稀疏体素后端与 metric scale head（约 80 H100 GPU 小时的学术级训练量），数据为 11 个公开数据集混合，评测全部为公开基准自动指标；代码权重开源，无闭源 API / 人类专家评估 / 交叉学科设备依赖
+- **CVPR2026_Highlight_3042** ｜ LagerNVS: Latent Geometry for Fully Neural Real-time Novel View Synthesis
+  - 边界说明：前馈式新视角合成研究：编码器由公开的 VGGT 检查点初始化并与轻量 ViT-B 解码器端到端微调，训练于 13 个多视数据集混合、512 分辨率、250k 步、batch 512（原文未报告训练硬件与 GPU 时数，属较大规模训练，但模型检查点与代码开源，可在降阶配置下复现核心结论）；推理实时（单 H100 上 30FPS+）；数据为公开基准（RealEs
+- **CVPR2026_Highlight_3055** ｜ MatAnyone 2: Scaling Video Matting via a Learned Quality Evaluator
+  - 边界说明：命中证据排查——①无闭源 API：数据流水线全部基于开放权重模型（SAM 2 / MattePro / DINOv3 / MatAnyone）；②训练用 8×A800-80G 但模型为轻量 CNN（沿用 MatAnyone 骨干，480×480×8 帧片段、batch 16），非大规模预训练、非 ≥7B 微调，可通过减小 batch/梯度累积在 4090 复
+- **CVPR2026_Highlight_3059** ｜ CROWn: A Unified Framework for Anti-Aliased Downsampling and Phase-Calibrated Fusion in 3D Medical Segmentation
+  - 边界说明：命中证据排查——①无闭源 API：纯网络结构研究，代码开源（IMOP-lab/CROWn）；②训练硬件为单节点 8×RTX 4090、batch 1、96³ patch、320k 步、模型仅 23.78M 参数 / 199.58G FLOPs——8 卡是覆盖 15 个基准的并行实验床，单个模型单数据集训练单张 4090 数天量级可完成，不构成"远超一张 40
+- **CVPR2026_Highlight_3064** ｜ Diffusion-Based Native Adversarial Synthesis for Enhanced Medical Segmentation Generalization
+  - 边界说明：命中证据排查——①无闭源 API：纯生成/挖掘方法研究， backbone 全部为开源医学扩散模型（SegDiff/FairDiff/SiameseDiff/DiffBoost 官方代码复现）；②实验用 4×RTX 4090，但方法本身是轻量的：挖掘器 M_ξ 仅训练 3K 迭代、推理开销 ~1.20×（单卡 3.42s→4.09s/张），各组件为 256²
+- **CVPR2026_Highlight_3110** ｜ Stable Mean Flow: Lyapunov-Inspired One-Step Flow Matching
+  - 边界说明：主实验为 CIFAR-10 单步生成，全部在单张 NVIDIA A100 上训练 500K 迭代（batch 128），2D 棋盘玩具实验在单张 RTX 5090；仅 ImageNet XL/2 对比实验一项较重且增益甚微。数据（CIFAR-10/ImageNet）、评测（FID）公开自动，无闭源 API、无人工标注/专家评估、无交叉学科设备依赖
+- **CVPR2026_Highlight_3111** ｜ CIGPose: Causal Intervention Graph Neural Network for Whole-Body Pose Estimation
+  - 边界说明：模型小（RTMPose-m/l/x 骨干，CIGPose-x 仅 50.4M 参数、18.7 GFLOPs），从公开的 RTMPose 权重初始化微调，420 epochs；COCO/CrowdPose 训练用单张 RTX 5090，COCO-WholeBody/UBody 用 8×RTX 4090——8 卡对小模型而言是提速选择而非必需，一张 4090 以
+- **CVPR2026_Highlight_3115** ｜ Toward Real-world Infrared Image Super-Resolution: A Unified Autoregressive Framework and Benchmark Dataset
+  - 边界说明：方法建立在已开源的 VAR / VQVAE 预训练权重上做 10k 步微调（batch=4），并非大规模从头预训练，模型 1.14B 参数也远低于 7B 门槛；作者用 4 张 A800 属加速性质，一张 4090 配合梯度检查点/小 batch/冻结码本可承接。评测为 PSNR/SSIM/LPIPS/MUSIQ/MANIQA 自动指标，无闭源 API、无人类
+- **CVPR2026_Highlight_3137** ｜ Boosting Document Parsing Efficiency and Performance with Coarse-to-Fine Visual Processing
+  - 边界说明：方法为 0.9B 紧凑模型的两阶段文档解析（VRFM 基于 RT-DETR+指针网络、识别模型为 NaViT+MLP+ERNIE-4.5-0.3B），从 Keye-VL/ERNIE 开源权重初始化，属开放权重上的适配式训练而非从零大规模预训练；训练样本 29M+2.7M、batch 128 且论文未披露任何集群训练证据，推理基准在单张 A100 上完成，按本
+- **CVPR2026_Highlight_3211** ｜ SafeDrive: Fine-Grained Safety Reasoning for End-to-End Driving in a Sparse World
+  - 边界说明：端到端驾驶规划框架，骨干为 ResNet-34 + SECOND LiDAR + BEVFormer-M + 轻量解码层，非大模型非预训练基础模型；数据为公开基准 NAVSIM/Bench2Drive，评估为自动化指标。作者原训练用 4×H100，一张 4090 可通过减小 batch/延长时间复现；无闭源 API / 人类专家标注 / 交叉学科设备依赖
+- **CVPR2026_Highlight_3269** ｜ Online Data Curation for Object Detection via Marginal Contributions to Dataset-level Average Precision
+  - 边界说明：数据策展方法研究，全部实验在公开 COCO/VOC/BDD100K 上用 ResNet-50/101/152 级开源检测器(Faster R-CNN/FCOS/ATSS/GFL/VFNet/Deformable DETR)训练，无闭源 API、无大规模预训练、无人类专家标注、非交叉学科；论文虽用 A100/H100 集群，但单次训练单元为常规检测器规模，一张
+- **CVPR2026_Highlight_3278** ｜ Refracting Reality: Generating Images with Realistic Transparent Objects
+  - 边界说明：training-free 推理期方法，主体为 FLUX-dev 单模型双流并行生成 + 几何光线上采样，实验在单张 A100 80GB 完成；FLUX-dev(12B) 可在一张 4090 上通过量化/offload 承载；无闭源 API、无人类专家评估、非交叉学科
+- **CVPR2026_Highlight_3307** ｜ Urban-GS: A Unified 3D Gaussian Splatting Framework for Compact and High-Fidelity Aerial-to-Street Reconstruction
+  - 边界说明：逐场景优化型 3DGS 研究，论文明确报告全部训练在单张 NVIDIA A100 80GB 上完成、渲染速度在 RTX 4090 上测试；数据为公开的 Horizon-GS/UC-GS 城市场景集，评测为 PSNR/SSIM/LPIPS 自动指标，无闭源 API、无人类专家评估，方法不依赖专门采集设备，故维持 A
+- **CVPR2026_Highlight_3330** ｜ DirectFisheye-GS: Enabling Native Fisheye Input in Gaussian Splatting with Cross-View Joint Optimization
+  - 边界说明：单场景 3DGS 变体，全部实验在一张 NVIDIA A100 80GB 上完成（batchsize=2），单卡即可训练、一张 4090（24GB 合计，配合分块/降分辨率策略）可覆盖；数据集全部公开（FisheyeNeRF / Scannet++ / Den-SOFT）外加作者自采场景；COLMAP/SfM 为开源工具，无闭源 API、无人类专家标注/评估
+- **CVPR2026_Highlight_3443** ｜ ZoomEarth: Active Perception for Ultra-High-Resolution Geospatial Vision-Language Tasks
+  - 边界说明：核心是 3B 开源 VLM（Qwen2.5-VL-3B）的 SFT+GRPO 与将开源的数据/代码，模型规模与数据量（SFT 约 3.5k、RL 2.5k 样本）均小；作者训练用 8×A800 超出双 4090 舒适区但经 LoRA/QLoRA 降配可复现核心链路，未达「远超」判据；基准构造中 GPT-4o 仅用于一次性 QA 生成且数据将发布，不构成闭源 
+- **CVPR2026_Oral_2871** ｜ Z-Order Transformer for Feed-Forward Gaussian Splatting
+  - 边界说明：前馈式 3DGS 架构创新，模型本体很小（DINOv2-Small + DPT 深度头 + 2 个 ZFormer block），权重来自开源 Depth-Anything-V2-Small；无闭源 API、无人类标注/专家评估。唯一注意点是原文训练用了 8×A100/100K iter，但规模属小模型短周期，可通过缩减迭代与分辨率在一张 4090 上复现关
+- **CVPR2026_Oral_2883** ｜ GeoViS: Geospatially Rewarded Visual Search for Remote Sensing Visual Grounding
+  - 边界说明：遥感视觉 grounding，基座为开源 Qwen2.5-VL-3B 全参微调（原训练 8×A800 属常规配置），五个评测集均公开；3B 规模在一张 4090 上可用梯度检查点/较小 batch 承担，未达 ≥7B 全参微调或大规模预训练门槛；对比表中的 Claude/Gemini 数字引自文献而非调用闭源 API
+- **CVPR2026_Oral_2887** ｜ Faithful Contouring: Near-Lossless 3D Voxel Representation Free from Iso-surface
+  - 边界说明：标题级贡献——FCT 表示与重网格——是确定性局部算法（SAT+QEF+Möller–Trumbore），官方实现明确 <1024³ 在单张 RTX 3090、2048³ 在单张 A6000 完成；辅助双模式 VAE 原文用 32×A100 集群属可缩规模的次要组件；无闭源 API、无人工标注/专家评估、无需专门采集设备
+- **CVPR2026_Oral_2945** ｜ Efficient Unrolled Networks for Large-Scale 3D Inverse Problems
+  - 边界说明：方法主打「单 GPU 可训任意大线性逆问题」，训练在单张 H100 80GB 上完成，3D CBCT 峰值显存 44.7GB，一张 4090（共 24GB、batch=1 + 梯度累积）可承接；数据为公开仿真数据集（Walnut-CBCT/Calgary-Campinas），作者开源代码；无闭源 API / 大规模预训练 / 人类专家 / 交叉学科设备依赖
+- **ICLR2026_Oral_585** ｜ Watch your steps: Dormant Adversarial Behaviors that Activate upon LLM Finetuning
+  - 边界说明：攻击与评估全部基于开源小模型（Llama-3.2-1B/3B、Phi-2）与公开数据集，1B 的 FAB 训练单张 H100 仅需 3.5 小时，用户侧微调每数据集 20 分钟，4090 完全可复现；过拒绝场景用 GPT-4.1 评审仅是评测工具（沿用既有 prompt），非核心方法依赖；无大规模预训练、无全参大模型微调、无人类专家环节
+- **ICLR2026_Oral_643** ｜ The Polar Express: Optimal Matrix Sign Methods and their Application to the Muon Algorithm
+  - 边界说明：核心方法仅为几行 PyTorch（bfloat16、纯矩阵乘法、多项式系数离线预计算），本身几乎零额外算力；实验为 GPT-2 Small(124M)/Large(774M) 在 FineWeb 上 1B–10B tokens（原论文用 4×H100，但同档任务一张 4090 可承载，Small 模型单卡即可）；无闭源 API / 人类专家 / 交叉学科依赖
+- **ICLR2026_Oral_667** ｜ HATSolver: Learning Gröbner Bases with Hierarchical Attention Transformers
+  - 边界说明：把多项式方程组求 Gröbner 基改造成序列到序列学习，模型为 4–6 层、维度 ≤1408 的中小 Transformer，训练以「8×V100 52 小时 / 单张 A100 24 小时」为主，数据由确定性 backward 生成算法合成，无闭源 API、无大规模预训练、无人类专家标注、不属于交叉学科（符号计算部分只需 CPU 版 SageMath）
+- **ICLR2026_Oral_671** ｜ World-In-World: World Models in a Closed-Loop World
+  - 边界说明：核心贡献是「闭环在线规划策略 + 统一动作 API + 四个具身任务基准」的方法学与评测协议，不依赖闭源 API（GPT-4o 仅作 A-EQA 答案评分的标准自动指标、Runway Gen4 仅为被测对象之一）；后训练为轻量适配（40K 片段、单 epoch、14B 用 LoRA），无需大规模预训练或集群；主要成本在评测端，用 1–2B 级世界模型 + 更
+- **ICLR2026_Oral_710** ｜ Planner Aware Path Learning in Diffusion Language Models Training
+  - 边界说明：扩散语言模型训练方法学论文；虽原文训练动用 16×H100（文本 228k 步）与多节点 L40/H100/A100（蛋白 150M 模型 500k 步）集群，但模型规模仅 150M 级、方法是对标准掩码扩散损失的一行加权改动，缩小步数后一张 4090 足以复现核心收益；评测为 MAUVE/pLDDT/HUMANEVAL 等自动指标，无闭源 API、无人类专
+- **ICLR2026_Oral_712** ｜ DTO-KD: Dynamic Trade-off Optimization for Effective Knowledge Distillation
+  - 边界说明：KD 训练优化方法论文；原文实验虽在 4 张 H100 上跑 ImageNet-1K/COCO，但师生模型均为小型（DeiT-Tiny/Small 5M/22M、ViDT-Nano/Tiny/Small），且方法本体是闭式梯度权重 π*（可由两次反向或一次摊销反向获得），缩小数据集/epochs 后一张 4090 足以复现核心结论；无闭源 API、评测为 T
+- **ICLR2026_Oral_715** ｜ Global Resolution: Optimal Multi-Draft Speculative Sampling via Convex Optimization
+  - 边界说明：纯理论工作（最优传输 LP、次模/多面体理论、互补松弛），实验只用单个 A100-80GB 做求解时间与接受率测量，目标/草稿模型（Gemma-2 27B/2B、Llama-3 70B/8B）仅做前向推理无需训练；无闭源 API / 人类专家 / 交叉学科依赖
+- **ICLR2026_Oral_720** ｜ To Infinity and Beyond: Tool-Use Unlocks Length Generalization in State Space Models
+  - 边界说明：理论证明 + 小规模实验：合成任务用 130M–160M 级模型训练 2000 步，编码任务微调 1.4B 的 Mamba/Pythia 各 200 步（原实验室用单节点 8×H100 做超参搜索，但核心实验规模远低于一张 4090 预算）；无闭源 API、无大规模预训练、无人类专家评估、不涉交叉学科设备
+- **ICLR2026_Oral_739** ｜ LLM DNA: Tracing Model Evolution via Functional Representations
+  - 边界说明：核心方法 RepTrace 完全免训练（采样 prompt→句向量拼接→高斯随机投影），实验对象全部是 Hugging Face 开放权重模型（100M–70B，153 家机构），无闭源 API 依赖、无大规模预训练、无人工标注/专家评估；微调实验仅用 Llama3-8B-Instruct 在公开 OpenMathInstruct-2 子集上全参微调（小规模
+- **ICML2026_Oral_1183** ｜ CAT-Q: Cost-efficient and Accurate Ternary Quantization for LLMs
+  - 边界说明：纯后训练量化（PTQ），只需 512 条校准样本，不需要预训练或全参微调；1.7B–8B 规模在 4090 上可跑（论文附录专门在 RTX 4090 上做了推理 profiling），核心结论可复现。235B 演示用 8×A100 集群属额外可扩展性展示、非核心依赖，且开源代码（IntelChina-AI/BitTern）可得，故维持 A
+- **ICML2026_Oral_1235** ｜ A Random Matrix Perspective on the Consistency of Diffusion Models
+  - 边界说明：随机矩阵理论分析扩散模型跨数据划分的「一致性」，实验为 32/64 像素小数据集上的 UNet/DiT 小规模训练（5 万步），无闭源 API / 大规模预训练 / 人类专家评估依赖，规模在一张 4090 可承担范围
+- **ICML2026_Spotlight_1297** ｜ Stop When Further Reasoning Won't Help: Attention-State Adaptive Generation in Reasoning Models
+  - 边界说明：training-free 推理时方法，全部实验为开源 LRM（Qwen3-4B/8B/14B/32B、DeepSeek-R1-Distill-Qwen-7B/Llama-8B）上的贪心/采样解码评测，无闭源 API、无训练、无人类专家评估；原评测用 A800 单卡做延迟测量，≤14B 模型在一张 4090 上可完整复现（32B 需量化或卸载），核心结论在 
+- **ICML2026_Spotlight_1309** ｜ Excited Pfaffians: Generalized Neural Wave Functions Across Structure and State
+  - 边界说明：神经网络波函数 + 变分蒙特卡洛的方法学论文，实验为小型分子/原子体系（Li–Ne、C2、乙烯等），数据为公开 NIST/QUEST 参考值，代码开源（GitHub n-gao/neural-pfaffian），无闭源 API / 人类专家评估 / 交叉学科专门设备；但训练用了 1–4 张 A100/H100、单实验 231–792 A100 GPU-小时，
+- **ICML2026_Spotlight_1340** ｜ GEM: Geometric Erasure by Contrastive Velocity Matching in Rectified Flows
+  - 边界说明：概念擦除方法本体基于开源 FLUX.1/SD3 + LoRA 微调，主安全基准用开源 NudeNet/Q16 检测器评测；仅版权保护场景用 Gemini 2.5 Flash 作分类器，属可替换的评测工具而非方法依赖；单卡 A100 即可完成训练，无人类专家环节、非交叉学科
+- **ICML2026_Spotlight_1430** ｜ Flowers: A Warp Drive for Neural PDE Solvers
+  - 边界说明：神经 PDE 求解器架构研究，代码开源（github.com/t-muser/flowers），数据集全部来自 The Well / PDEBench / PDEGym / WaveBench 等公开基准；主实验每个模型训练限时 24 小时、单张 NVIDIA H200，tiny 模型仅 17.3M 参数，4090 足够复刻；无闭源 API、无人类标注/专家
+- **ICML2026_Spotlight_1477** ｜ Delving into Muon and Beyond: Deep Analysis and Extensions
+  - 边界说明：优化器分析论文，实验仅用 nanoGPT 124M + OpenWebText 公开语料；无闭源 API、无人类标注/专家评估、非交叉学科；完整复现一张 4090 需数天但可行，小步数消融更轻松，预算内
+- **ICML2026_Spotlight_1482** ｜ Learning Hamiltonian Flow Maps: Mean Flow Consistency for Large-Timestep Molecular Dynamics
+  - 边界说明：分子动力学加速研究，训练直接复用公开的 MLFF 力场数据集（MD17/MD22），无需轨迹生成；单张 A100/H100 即可训练（与标准 MLFF 同量级），无闭源 API、无人类专家标注、无专门实验设备依赖
+- **ICML2026_Spotlight_1508** ｜ Real-Time Visual Attribution Streaming in Thinking Model
+  - 边界说明：核心是训练一个千级参数的线性归因估计器（2000 样本、单 GPU ~4.5 小时）；评测对象为开源 7–9B 推理模型（Qwen3-VL-8B / GLM-4.1V-9B / MiMo-VL-7B / Cosmos-Reason1-7B），不做大模型训练；无闭源 API / 大规模预训练 / 人类专家评估 / 交叉学科专门数据设备依赖
+- **ICML2026_Spotlight_1518** ｜ On Efficient Scaling of GNNs via IO-Aware Layers Implementations
+  - 边界说明：纯系统/内核工程研究，无训练大模型、无闭源 API、无人工标注；实验为单层全批次前反向基准，规模在单卡量级（原实验单张 A100 80GB），依赖 CUDA/PyTorch/cuSPARSE 工具链与开源代码库；最大图 ogbn-products（约 2.4M 节点/61M 边）在 D=512 全批次下对 24GB 的 4090 偏紧，但可用双卡或降配复现
+- **ICML2026_Spotlight_1526** ｜ Stable-GFlowNet: Toward Diverse and Robust LLM Red-Teaming via Contrastive Trajectory Balance
+  - 边界说明：攻击者模型仅 Qwen2.5-1.5B（受害模型同为 1.5B，分类器 Llama-Guard-3-8B），论文自述实验用 4 张 RTX 4090、每次训练仅 2–2.5 小时；全部组件为开源权重，无闭源 API；评测指标为分类器分数与嵌入聚类，无人类专家评估；非交叉学科。一张 4090 通过错峰/量化部署即可复现
+- **ICML2026_Spotlight_1537** ｜ Latent Collaboration in Multi-Agent Systems
+  - 边界说明：免训练推理期框架，基于 Qwen3-0.6B~14B / Llama3-3B/8B 开源模型与公开基准（GSM8K/AIME/GPQA/ARC/MedQA/MBPP/HumanEval）；无需闭源 API、无预训练/微调、无人工标注。原文用 8×A100 做大规模评测，但方法本身是推理层技巧，单张 4090 即可跑 4B–8B
+- **ICML2026_Spotlight_1556** ｜ WBMM: Windowed Batch Matrix Multiplication for Efficient Large Receptive Field Convolution
+  - 边界说明：纯算子/架构效率研究：模型为 10.6–55.6M 参数的 CNN，ImageNet-1K 训练、COCO/ADE20K 微调均基于公开数据；算子基准单卡可复现，推理基准覆盖 A800/i7 CPU/Jetson Orin Nano；作者训练用 8×A800 属基础设施，模型规模与训练时长（分钟级）表明一张 4090 足以承载，无闭源 API、无人工标注、无
+- **NeurIPS2026_Oral_2477** ｜ SAM 3D Animal: Promptable Animal 3D Reconstruction from Images in the Wild
+  - 边界说明：单图多动物 3D 重建，模型为 ViT-H 编码器+DETR 式解码器，训练数据为公开数据集+合成数据集 Herd3D（生成管线用开源 ControlNet/Qwen-VL），无闭源 API、非大规模预训练、无人类专家评估；作者用 4×RTX 4090 训练，2 张同型卡可复现（更慢）
+- **NeurIPS2026_Oral_2509** ｜ TiRex-2: Generalizing TiRex to Multivariate Data and Streaming
+  - 边界说明：时间序列基础模型，参数仅 38.4M（单变量）/82M（多变量），在 2 张 NVIDIA H100 上预训练 700k 步约 50 小时，属中小规模预训练；数据为公开单变量语料 + 合成耦合管线，评测全为公开基准自动指标，代码开源，无闭源 API、无人类专家评估、非交叉学科；同规模训练在一张 RTX 4090 上以更长时间仍可承担
+- **NeurIPS2026_Spotlight_2565** ｜ Uncovering and Shaping the Latent Representation of 3D Scene Topology in Vision-Language Models
+  - 边界说明：用合成数据 + LoRA（rank 16，仅中间 9 层）对开源 Qwen2.5-VL-7B / InternVL3-8B 做 500 步微调，单次约 40–60 分钟、峰值约 55GB；全流程约 120 次训练，一张 RTX 4090 可承担；数据为程序生成，无闭源 API / 大规模预训练 / 人类专家 / 交叉学科设备依赖
+- **NeurIPS2026_Spotlight_2581** ｜ MUX: Continuous Reasoning via Multiplexed Tokens
+  - 边界说明：主干为 GPT-2 / LLaMA 3.2 1B（另含 3B/8B 扩展）+ LoRA 后训练，单张 H100 即可完成（1B 约 24h、8B 约 2–3 天），无 ≥7B 全参微调；训练语料 GSM8K-AUG 虽源自 GPT-4 生成但已作为公开数据集发布，运行时无需调用闭源 API
+- **NeurIPS2026_Spotlight_2583** ｜ Free Heavy-Tailed Lunch for Muon: A Theoretical Justification of Empirical Success
+  - 边界说明：纯优化理论 + 70M Pythia 从头预训练验证，实验用 2 张 H100、共 606 GPU 小时；无闭源 API、无大规模预训练/≥7B 全参微调、无人类专家标注、非交叉学科
+- **NeurIPS2026_Spotlight_2601** ｜ ProCLIP: Progressive Vision-Language Alignment via LLM-based Embedder
+  - 边界说明：主配置在 8×H100 上单次训练仅约 1.7 小时、VRAM 43.2 GB（ViT-L/14 + 3M 数据），LLM 嵌入器（LLaMA3-8B-CC）全程冻结、只做离线特征抽取，无 ≥7B 全参微调、无大规模预训练；所用数据为公开图文对（CC3M/CC12M/YFCC15M），无闭源 API、无人类专家评估、不属交叉学科专门数据。降 batch 后一
+- **NeurIPS2026_Spotlight_2605** ｜ D-PACE: Dynamic Position-Aware Cross-Entropy for Parallel Speculative Drafting
+  - 边界说明：投机解码训练目标研究，模型为 Qwen3-4B/8B、Llama-3.1-8B 的 3–5 层 drafter，数据公开、代码开源；无闭源 API 依赖，无人类标注/专家评估，非交叉学科。单卡 H200 训练约 15 GPU·小时/设置，一张 RTX 4090 可通过减块大小/轮次复现主要结论
+- **NeurIPS2026_Spotlight_2652** ｜ CoreQ: Mismatch-Corrected Successive Rounding for LLM Quantization
+  - 边界说明：免学习（learning-free）后训练量化框架，不重训练、不做梯度更新；校准仅需 128 条 C4/WikiText2 公开样本，权重-only 量化在单张 H200 上对 7B–13B 模型仅需 400–1200 秒，一张 4090 足以承接 7B/8B/13B 全实验复现（70B 一项超出 4090 显存但非核心且可降配）；无闭源 API、无人类标注
+- **NeurIPS2026_Spotlight_2670** ｜ OneCanvas: 3D Scene Understanding via Panoramic Reprojection
+  - 边界说明：基座为开源 Qwen3-VL-8B，仅用 LoRA（r=256→64 两阶段）微调，无闭源 API、无大规模预训练；原训练 8×A6000 约 65 小时墙钟（518 GPU·h），且作者主打「比同类少一个数量级算力」；4090 以 LoRA/QLoRA + 缩减 schedule 可在数天级复现核心链路，属预算内偏紧项目
+- **NeurIPS2026_Spotlight_2737** ｜ Winfree Oscillatory Neural Network
+  - 边界说明：oscillator 架构研究，模型仅 0.4M–12M 参数；CIFAR/Maze/Sudoku 均单张 H100 可训，ImageNet-1K 用 4×H100、约 750 GPU·小时，属常规 CV 训练规模而非大规模预训练/集群；无闭源 API 依赖（LLM 基线分数取自文献），无人类专家标注
+
+## 四、总体观察：这 1362 篇告诉我们什么
+
+### 1. 算力门槛是 2026 年顶会最大的「隐形淘汰项」
+- B 类合计 370 篇（27.2%），其中 **B-大算力 228 篇（16.7%）** 是最大淘汰类别，远超闭源 API（68）、交叉学科（49）、人类专家（25）。
+- 典型触发模式：①≥7B 模型全参数 SFT/RL 微调；②8×A100 / 32×A800 / 64×H100 等级集群训练；③视频/3D/世界模型的大规模预训练（数十亿 token）。
+- 结论：只要选题落在「大模型继续预训练/全参后训练」赛道，一张 4090 基本出局；**真正的机会集中在推理期方法与小模型/理论工作**。
+
+### 2. 「看似 A、实则 B」的三类高频陷阱（复核时最易漏判）
+- **评测端闭源裁判**：主指标由 GPT-5/Gemini/Claude 当 LLM-judge 产生（如 ICML 1104、CVPR 2869、NeurIPS 2490）。方法本体开源，但复现主表必须调 API。
+- **数据管线闭源合成**：训练/评测语料由 GPT-4o/Gemini 批量生成（如 ICML 1427、ICML 1515、CVPR 3233、CVPR 3375）。换开源 LLM 可降级复刻，但原样不可复现。
+- **交叉学科专用数据/设备**：fMRI/电生理/MEA、lightstage/高速相机/事件相机、真机机械臂与遥操作、湿实验 DMS——数据即使公开也往往受控或需专门采集链（如 UK Biobank、MGH/BWH 病理档案）。
+
+### 3. 高 A 率、最值得我们切入的五个方向（一张 4090 友好）
+1. **免训练/测试时方法**：推理加速、KV-cache 压缩、投机解码、采样引导、激活 steering。原文常用 A100/H100，但机制在单卡甚至 CPU 就能验证，是性价比最高的复制对象。
+2. **机制可解释性与评测重审**：SAE/探针/归因、benchmark 健康度、评测协议统计。几乎零算力，却高频产出顶会口头/亮点。
+3. **优化器/理论/分析类**：Muon 变体、收敛界、表示几何、标度律。纯理论 + 小模型即可，一张卡富余。
+4. **低秩/量化/剪枝/蒸馏的轻量改造**：冻结开源骨干（CLIP/DINO/VGGT/Wan-Small）+ LoRA/适配器，只做增量模块。
+5. **图与离散结构学习**：GNN、聚类、组合优化、 OT/扩散离散化。数据集小、模型小，公开基准成熟。
+
+### 4. 可迁移的「高分写法」套路（问题 2 的答案）
+- **缺陷配对 + 表示性质联合**：列出成熟任务的 2–3 个本质缺陷，每个配一个可证明的表示/优化解，再联合成框架（CoCo 是范本）。
+- **先证最优、再做近似**：把方法写进某个 oracle 框架并证明等价性，再用工程算法逼近（HGM 的「CMP=哥德尔机 Q 值」）。
+- **概念跨域迁移**：从演化生物借 clade、从物理借扩散/守恒律、从控制借 Lyapunov，拼装出新框架，不必从零发明数学。
+- **最优性锚定 + 成本自觉**：主动报告「单卡 4090 也能复现核心结论」的缩阶路径，正在成为顶会的加分项而非减分项。
+
+### 5. 给我们的落地建议（问题 3 的答案）
+- **先做「免训练 + 开源小模型」的最小闭环**：挑 3–5 个 A 类论文，用 ≤8B 开源权重 + 单卡，复现其核心机制验证（不看绝对分数，看趋势是否成立）。
+- **把闭源 API 当「可替换的实验器材」而非依赖**：凡遇到 B-闭源API 的论文，记录其方法骨架，用 Qwen/Llama 本地模型平替跑通流程。
+- **建立自己的「低成本复现清单」**：按方向聚合 A 类，标注每篇的单卡最短复现路径（本仓库 `notes/structured/*.md` 的第四节已逐篇给出）。
+- **避开三类坑**：需要集群预训练、需要真人/真机/湿实验、需要闭源 API 才能出主结果的选题，一律不进主攻清单。
+
+### 6. 使用方式
+- 浏览与筛选：打开 `notes/思考汇总_2026.html`（左侧按会议/方向/复核结论筛选 + 搜索；右侧阅读正文）。
+- 检索原始笔记：`notes/structured/<id>.md`；降级的 370 篇可在 `index.csv` 按「2026精读复核」列筛出。
+- 每篇笔记的「四、一张 RTX 4090 落地设想」都包含具体复现切入点、改进延伸与风险依赖，可直接作为选题候选池。
